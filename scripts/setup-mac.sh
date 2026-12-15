@@ -38,5 +38,5 @@ if [ "${1:-}" = "--build-only" ]; then
   exit 0
 fi
 
-echo "==> Starting local SALORA Astro preview on http://localhost:4321"
+echo "==> Starting local SALORA Astro preview on http://localhost:4399"
 exec pnpm astro:dev
