@@ -1,0 +1,114 @@
+/*
+ * Hero visual: the founder's landing-page design (28 Nov 2026), still (no animation).
+ * The scene image is the right side of that mockup at its own proportions (987x827):
+ * bowl, loose tomato, green chilli, corn and sesame, with the mockup's card shape left
+ * blank. On desktop the live card sits exactly on that shape (numbers below are its
+ * position in the scene), so every element keeps the mockup's geometry.
+ *
+ * Plain global CSS on purpose: next.config sends every .css file through Tailwind as
+ * global CSS, so CSS modules are not scoped in this project. Every class starts with
+ * salora-dish / salora-hero so nothing leaks onto other elements.
+ */
+
+/* The hero's paper: the menu card's cream (#f6eada) on the text side, warming towards the bottom
+   right like the mockup's photo, with the menu card's own paper grain (public/paper-grain.webp,
+   taken from SALORA Menu Week 1 v2.jpg) laid over everything, photo included, so it reads as one sheet. */
+.salora-hero-paper {
+  background: radial-gradient(farthest-corner at 0% 0%, #f6eada 0%, #f5e4d1 48%, #eed6bb 76%, #dcba97 100%);
+}
+.salora-hero-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* above the photo, below the text (which is z-10) */
+  pointer-events: none;
+  background: url("/paper-grain.webp") 0 0 / 432px 432px;
+  mix-blend-mode: multiply;
+}
+
+.salora-dish {
+  position: relative;
+}
+
+.salora-dish-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Phones: the bowl and loose ingredients (top 75% of the scene); the card overlaps their bottom. */
+.salora-dish-frame {
+  aspect-ratio: 987 / 622;
+  overflow: hidden;
+}
+.salora-dish-card-wrap {
+  position: relative;
+  margin-top: -2.75rem;
+  padding: 0 1.25rem;
+  container-type: inline-size;
+}
+.salora-dish-card {
+  border-radius: var(--radius-card);
+  background: #fff;
+  box-shadow: var(--shadow-raised);
+}
+
+@media (min-width: 1024px) {
+  /* Pinned to the hero's top right like the mockup; as wide as the space beside the text
+     allows, never taller than the hero, so nothing (sesame included) gets cut off. */
+  .salora-hero-scene {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: min(50%, calc(min(760px, 100svh - var(--salora-header-h, 72px)) * 987 / 827));
+  }
+  /* The hero is as tall as the scene (as in the mockup), so the paper doesn't continue below it.
+     It still grows if the text needs more room. */
+  .salora-hero-paper > div {
+    min-height: min(calc(50vw * 827 / 987), min(760px, 100svh - var(--salora-header-h, 72px)));
+  }
+  .salora-dish-frame {
+    aspect-ratio: auto;
+    overflow: visible;
+    /* soften only the very edges that meet the page's own paper */
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 8%), linear-gradient(to top, transparent 0, #000 4%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 0, #000 8%), linear-gradient(to top, transparent 0, #000 4%);
+    mask-composite: intersect;
+  }
+  /* Exactly over the mockup's card: x 234-870, y 623-781 of 987x827, corner radius 22. */
+  .salora-dish-card-wrap {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    left: 23.71%;
+    top: 75.33%;
+    width: 64.54%;
+    height: 19.23%;
+  }
+  .salora-dish-card {
+    height: 100%;
+    padding: 0 5cqi 0 4cqi;
+    border-radius: 3.45cqi;
+    background: #fbf6f0;
+    box-shadow: none; /* the scene already carries the mockup's shadow */
+  }
+}
+
+.salora-dish-compact {
+  display: none;
+}
+/* Narrow cards (phones, small laptops): two lines (dish, then "Lean · kcal · protein"). */
+@container (width < 440px) {
+  .salora-dish-price,
+  .salora-dish-icon,
+  .salora-dish-eyebrow {
+    display: none;
+  }
+  .salora-dish-compact {
+    display: inline;
+  }
+  .salora-dish-card {
+    padding: 10px 16px;
+  }
+}

@@ -1,0 +1,151 @@
+/*
+ * Scroll motion for the whole site (pattern: Skiper UI skiper29 "Siena parallax",
+ * rebuilt from scratch). Pure CSS scroll-driven animations: they run off the main
+ * thread and cost no JavaScript. Browsers without support (and visitors who ask
+ * for reduced motion) simply see the still page, which is the designed default.
+ *
+ * Plain global CSS (next.config treats every .css file as global); every class
+ * starts with salora- so nothing leaks.
+ */
+
+/* Lenis (smooth-scroll.tsx) does the smoothing; CSS smooth scrolling would fight it. */
+html.lenis {
+  scroll-behavior: auto;
+}
+
+/* The film frame: an irregular, hand-cut edge instead of a perfect rectangle. */
+.salora-film-frame {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M5.5 1.8C30 0.6 68 2.9 94.3 1.4C98.4 1.2 98.9 3.8 98.6 7.6C97.7 34 99.4 66 98.3 92.2C98.1 97.3 96.2 98.6 92.3 98.4C66 97.1 34 99.5 7.9 98.6C3.6 98.5 1.5 96.7 1.7 92.4C2.7 66 0.7 35 1.5 7.8C1.6 3.4 2.6 2 5.5 1.8Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M5.5 1.8C30 0.6 68 2.9 94.3 1.4C98.4 1.2 98.9 3.8 98.6 7.6C97.7 34 99.4 66 98.3 92.2C98.1 97.3 96.2 98.6 92.3 98.4C66 97.1 34 99.5 7.9 98.6C3.6 98.5 1.5 96.7 1.7 92.4C2.7 66 0.7 35 1.5 7.8C1.6 3.4 2.6 2 5.5 1.8Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* ---- Hero: as the page scrolls away, the text column rises a little
+       (the hero dish photo stays still: founder's choice, 28 Nov 2026). ---- */
+    .salora-hero-copy,
+    .salora-hero-photo {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+    }
+    .salora-hero-copy { animation-name: salora-hero-copy; }
+    .salora-hero-photo { animation-name: salora-hero-photo; }
+
+    /* ---- The film: the frame grows to full size as it scrolls into view,
+       while the footage inside settles from a close-up. ---- */
+    .salora-film-track {
+      view-timeline: --salora-film block;
+    }
+    .salora-film-frame,
+    .salora-film-media {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --salora-film;
+      animation-range: entry 0% cover 50%;
+    }
+    .salora-film-frame { animation-name: salora-film-grow; }
+    .salora-film-media { animation-name: salora-film-settle; }
+
+    /* ---- Reading reveal (recipe: scroll-linked word opacity): each word of the
+       paragraph lights up in turn while it crosses the lower half of the screen.
+       --p is the word's place in the paragraph (0 to 1), set in story-section.tsx. ---- */
+    .salora-read {
+      view-timeline: --salora-read block;
+    }
+    .salora-read > span {
+      animation: salora-read linear both;
+      animation-timeline: --salora-read;
+      animation-range: cover calc(10% + var(--p) * 35%) cover calc(18% + var(--p) * 35%);
+    }
+
+    /* ---- Section headings: each word rises out of its own clip box as the heading scrolls
+       into view (impeccable recipe: masked word pull-up, driven by scroll instead of a timer).
+       Words start a little apart (--i of --n), so the heading assembles left to right. ---- */
+    .salora-word {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: top;
+      /* room for descenders and italics, cancelled out so layout doesn't move */
+      padding: 0.02em 0.06em 0.16em;
+      margin: -0.02em -0.06em -0.16em;
+    }
+    /* One timeline per heading (the heading, not each word), so every word follows the same scroll. */
+    .salora-title {
+      view-timeline: --salora-title block;
+    }
+    .salora-word > span {
+      display: inline-block;
+      animation: salora-word-rise linear both;
+      animation-timeline: --salora-title;
+      animation-range: cover calc(2% + var(--i) * 12% / var(--n)) cover calc(20% + var(--i) * 12% / var(--n));
+    }
+
+    /* ---- Everything else in the page's sections: each block of text (a card, a list item, a
+       FAQ row, a label) fades up as it enters, on its own scroll position, so a row of cards
+       arrives together and the rows follow one after another. Headings and intro paragraphs
+       have their own effects above. Outermost items only (no list inside a list, no paragraph
+       inside a card), so a card never moves twice. ---- */
+    .salora-rise-scope :is(li:not(li li), p, h3, details, blockquote):not(.salora-read, li p, li h3, li blockquote, details p, details li, .swiper *) {
+      animation: salora-rise linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 20%;
+    }
+
+    /* ---- Calorie options: each portion fills its vessel as the row scrolls in, Lean first
+       (--i is the option's place, set in options-section.tsx). ---- */
+    .salora-portion {
+      view-timeline: --salora-portion block;
+    }
+    .salora-portion-fill {
+      animation: salora-portion-fill both;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      animation-timeline: --salora-portion;
+      animation-range: cover calc(8% + var(--i) * 5%) cover calc(34% + var(--i) * 5%);
+    }
+
+    /* ---- Every other photo drifts slowly inside its frame. ---- */
+    .salora-drift {
+      animation: salora-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+@keyframes salora-hero-copy {
+  to { transform: translateY(-48px); }
+}
+@keyframes salora-hero-photo {
+  to { transform: translateY(8%) scale(1.14); }
+}
+@keyframes salora-film-grow {
+  from { transform: scale(0.7); }
+  to { transform: scale(1); }
+}
+@keyframes salora-film-settle {
+  from { transform: scale(1.35); }
+  to { transform: scale(1); }
+}
+@keyframes salora-word-rise {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+@keyframes salora-rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes salora-read {
+  from { opacity: 0.18; }
+  to { opacity: 1; }
+}
+@keyframes salora-portion-fill {
+  /* the extra 1rem hides the wavy top edge too */
+  from { transform: translateY(calc(100% + 1rem)); }
+  to { transform: none; }
+}
+@keyframes salora-drift {
+  from { transform: translateY(-6%) scale(1.14); }
+  to { transform: translateY(6%) scale(1.14); }
+}

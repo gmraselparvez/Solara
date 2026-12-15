@@ -1,0 +1,137 @@
+{
+  "brand": {
+    "name": "SALORA",
+    "tagline": "Elevate Your Taste",
+    "logo": null,
+    "logoOnDark": null,
+    "announcement": ""
+  },
+  "navigation": {
+    "items": [
+      {
+        "label": "Menu",
+        "href": "/#menu"
+      },
+      {
+        "label": "How it works",
+        "href": "/#how"
+      },
+      {
+        "label": "Plans",
+        "href": "/plans"
+      }
+    ],
+    "cta": {
+      "label": "Find my option",
+      "href": "/calculator"
+    },
+    "mobileBar": "Lunch + dinner from Tk 760 a day"
+  },
+  "contact": {
+    "phone": "",
+    "whatsapp": "",
+    "email": "",
+    "area": "Uttara, Mirpur, Gulshan and Banani, Dhaka",
+    "instagram": "https://www.instagram.com/eat_salora",
+    "facebook": ""
+  },
+  "footer": {
+    "about": "Chef-made lunch and dinner, weighed to your body and your goal. Sunday to Friday, Saturday off.",
+    "notices": [
+      {
+        "text": "Menu may vary slightly."
+      },
+      {
+        "text": "Before placing your order, please inform us of any food allergies."
+      },
+      {
+        "text": "Calories and protein are estimates from our recipes, not lab tests."
+      }
+    ],
+    "copyright": "© SALORA"
+  },
+  "seo": {
+    "titleTemplate": "%s · SALORA",
+    "description": "Chef-made lunch and dinner portioned to your calorie needs. Lean, Cut, Balance and Build meal plans delivered in Dhaka.",
+    "ogImage": null
+  },
+  "theme": {
+    "primary": "#034D2C",
+    "onPrimary": "#FFFFFF",
+    "deep": "#0C3321",
+    "cream": "#FBEFE1",
+    "muted": "#F6EBDD",
+    "gold": "#54472C",
+    "text": "#1D1D1B",
+    "textMuted": "#6B6556",
+    "border": "#E6D8C3",
+    "headingFont": "Playfair Display",
+    "bodyFont": "Poppins",
+    "radius": 16
+  },
+  "currency": {
+    "symbol": "Tk",
+    "locale": "en-US"
+  },
+  "calculator": {
+    "mealShare": 0.65,
+    "mealsPerDay": 2,
+    "minAge": 18,
+    "maxAge": 64,
+    "floorFemale": 1200,
+    "floorMale": 1500,
+    "extraPortionThreshold": 950,
+    "goals": [
+      {
+        "key": "lose",
+        "label": "Lose fat",
+        "adjustment": -0.2
+      },
+      {
+        "key": "maintain",
+        "label": "Stay steady",
+        "adjustment": 0
+      },
+      {
+        "key": "gain",
+        "label": "Build muscle",
+        "adjustment": 0.1
+      }
+    ],
+    "activityLevels": [
+      {
+        "label": "Desk job, little exercise",
+        "factor": 1.2
+      },
+      {
+        "label": "Lightly active: walk, 1-3 workouts a week",
+        "factor": 1.375
+      },
+      {
+        "label": "Gym 3-5 days a week",
+        "factor": 1.55
+      },
+      {
+        "label": "Gym 5-6 days a week",
+        "factor": 1.725
+      },
+      {
+        "label": "Hard training or physical job",
+        "factor": 1.9
+      }
+    ]
+  },
+  "orders": {
+    "isOpen": true,
+    "closedMessage": "This round is full. Message us and we'll tell you when spots open.",
+    "pauseCutoffHour": 20,
+    "maxPauses": 6,
+    "basmatiPerDay": 30,
+    "bkashNumber": "",
+    "nagadNumber": "",
+    "cashOnDelivery": true,
+    "paymentInstructions": "Send the amount above with \"Payment\" as the reference, then enter the Transaction ID below. We confirm within 1 hour.",
+    "menuStartDate": "2026-12-06",
+    "menuWeeks": 3
+  }
+}

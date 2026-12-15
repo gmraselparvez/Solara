@@ -1,0 +1,30 @@
+{
+  "name": "@salora/cms",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./fields": "./src/fields.ts",
+    "./sections": "./src/sections.ts",
+    "./settings": "./src/settings.ts",
+    "./queries": "./src/queries.ts",
+    "./mutations": "./src/mutations.ts",
+    "./orders": "./src/orders.ts",
+    "./media": "./src/media.ts",
+    "./cache-tags": "./src/cache-tags.ts",
+    "./db": "./src/db.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@salora/database": "workspace:*",
+    "@supabase/supabase-js": "^2.119.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@salora/typescript-config": "workspace:*",
+    "@types/node": "^24.19.2",
+    "typescript": "7.0.2"
+  }
+}

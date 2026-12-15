@@ -1,0 +1,46 @@
+{
+ "anchor": "kitchen",
+ "heading": "How we cook",
+ "subheading": "What goes into every SALORA meal",
+ "band": "The SALORA kitchen",
+ "items": [
+  {
+   "icon": "olive-oil",
+   "title": "Cooked in olive oil",
+   "body": "In the pan, and in our lemon-herb and lemon-garlic dressings."
+  },
+  {
+   "icon": "yogurt",
+   "title": "Yogurt sauces, no cream",
+   "body": "Creamy sauces made with yogurt, garlic and low-fat milk."
+  },
+  {
+   "icon": "monk-fruit",
+   "title": "No sugar added in our kitchen",
+   "body": "When a dessert or dressing needs sweetness, we use monk fruit."
+  },
+  {
+   "icon": "whole-wheat",
+   "title": "House-made whole wheat",
+   "body": "Fettuccine, buns and bread bases made from whole wheat flour."
+  },
+  {
+   "icon": "weighed",
+   "title": "Every portion weighed",
+   "body": "Weighed to your option: Lean, Cut, Balance or Build."
+  },
+  {
+   "icon": "egg-mayo",
+   "title": "Homemade egg mayo",
+   "body": "Made from boiled egg, garlic and yogurt."
+  }
+ ],
+ "footerHeading": "Lunch & Dinner · Sunday to Friday",
+ "footerText": "Lean, Cut, Balance or Build · Brown rice with every rice dish (basmati on request) · Paneer or tofu, your choice",
+ "cta": {
+  "label": "See the menu",
+  "href": "/#menu"
+ },
+ "note": "Before placing your order, please inform us of any food allergies",
+ "background": "5b34815d-17aa-549d-8fd6-be8fae7bb3de"
+}

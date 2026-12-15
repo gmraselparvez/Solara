@@ -1,0 +1,22 @@
+{
+  "name": "salora",
+  "private": true,
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "check-types": "turbo run check-types"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "^0.7.16",
+    "prettier": "3.9.6",
+    "supabase": "3.6.0",
+    "turbo": "^2.11.11",
+    "typescript": "7.0.2"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=24"
+  }
+}

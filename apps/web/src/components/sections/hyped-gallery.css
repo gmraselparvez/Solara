@@ -1,0 +1,35 @@
+/*
+ * "Our most hyped items" coverflow carousel (Swiper). Plain global CSS like the
+ * rest of the site; every class starts with salora-hyped so nothing leaks.
+ */
+
+.salora-hyped {
+  width: 100%;
+  padding-bottom: 56px !important; /* room for the dots under the photos */
+}
+
+/* Photos are 4:5 portraits. */
+.salora-hyped-slide {
+  position: relative;
+  width: 260px !important;
+  aspect-ratio: 4 / 5;
+}
+@media (min-width: 768px) {
+  .salora-hyped-slide {
+    width: 320px !important;
+  }
+}
+
+.salora-hyped .swiper-pagination-bullet {
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  opacity: 0.35;
+}
+.salora-hyped .swiper-pagination-bullet-active {
+  opacity: 1;
+}
+.salora-hyped .swiper-pagination-bullet:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
