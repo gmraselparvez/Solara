@@ -1,0 +1,48 @@
+---
+import { SITE } from "../data/salora";
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <img
+          src="/media/logo.png"
+          alt={SITE.name}
+          width="1408"
+          height="472"
+          style="height: 36px; width: auto; filter: brightness(0) invert(1);"
+        />
+        <p style="margin-top: 1.15rem; font-family: var(--font-heading); font-size: 1.25rem; color: var(--color-cream);">
+          {SITE.tagline}
+        </p>
+        <p style="margin-top: 0.5rem; max-width: 38ch; font-size: 0.9rem; color: rgb(255 255 255 / 0.72);">
+          {SITE.footerAbout}
+        </p>
+      </div>
+
+      <nav aria-label="Footer explore">
+        <p class="footer-heading">Explore</p>
+        <a class="footer-link" href="/#menu">3-week menu</a>
+        <a class="footer-link" href="/#options">Four calorie options</a>
+        <a class="footer-link" href="/#kitchen">How we cook</a>
+        <a class="footer-link" href="/plans">Plans &amp; pricing</a>
+        <a class="footer-link" href="/calculator">Calorie calculator</a>
+      </nav>
+
+      <div>
+        <p class="footer-heading">Delivery &amp; Contact</p>
+        <p style="font-size: 0.9rem; color: rgb(255 255 255 / 0.78); padding-block: 0.35rem;">{SITE.area}</p>
+        <a class="footer-link" href="/#delivery">Check delivery zone</a>
+        <a class="footer-link" href={SITE.instagram} target="_blank" rel="noopener noreferrer">
+          Instagram · @eat_salora
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      {SITE.notices.map((notice) => <p>{notice}</p>)}
+      <p style="padding-top: 0.5rem; color: rgb(255 255 255 / 0.78);">{SITE.copyright} · Dhaka</p>
+    </div>
+  </div>
+</footer>

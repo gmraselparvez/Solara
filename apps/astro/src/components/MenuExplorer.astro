@@ -1,0 +1,211 @@
+---
+import {
+  ALLERGEN_LEGEND,
+  CALORIE_OPTIONS,
+  MENU_DISHES,
+  WEEKDAYS_ORDER,
+  dishCategory,
+  dishThumb,
+  type MenuDish,
+} from "../data/salora";
+
+const weeks = [1, 2, 3] as const;
+
+function dishesForWeek(week: number) {
+  return WEEKDAYS_ORDER.map((day) => {
+    const lunch = MENU_DISHES.find((d) => d.week === week && d.day === day && d.meal === "lunch") ?? null;
+    const dinner = MENU_DISHES.find((d) => d.week === week && d.day === day && d.meal === "dinner") ?? null;
+    return { day, lunch, dinner };
+  });
+}
+
+function serializeNutrition(dish: MenuDish) {
+  return JSON.stringify(dish.nutrition);
+}
+---
+
+<section id="menu" class="section section--sand">
+  <div class="container">
+    <div class="section-header">
+      <p class="eyebrow">3-week rotating menu</p>
+      <h2 class="section-title">What you&apos;ll eat</h2>
+      <p class="lead">
+        36 dishes across three weeks, then the cycle repeats. Brown rice comes as standard (basmati on request) and
+        a light monk-fruit dessert arrives every Friday inside dinner.
+      </p>
+    </div>
+
+    <div class="menu-toolbar">
+      <div class="segmented" role="group" aria-label="Select menu week">
+        {
+          weeks.map((w) => (
+            <button
+              type="button"
+              class="seg-btn js-week-btn"
+              data-week={String(w)}
+              aria-pressed={w === 1 ? "true" : "false"}
+            >
+              Week {w}
+            </button>
+          ))
+        }
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem;">
+        <span style="font-size: 0.84rem; font-weight: 600; color: var(--color-muted);">Calories for:</span>
+        <div class="segmented" role="group" aria-label="Show calories for option">
+          {
+            CALORIE_OPTIONS.map((opt) => (
+              <button
+                type="button"
+                class="seg-btn js-option-btn"
+                data-option={opt.slug}
+                aria-pressed={opt.slug === "cut" ? "true" : "false"}
+              >
+                {opt.name}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-pills" role="group" aria-label="Filter dishes by protein">
+      <button type="button" class="filter-pill js-filter-btn" data-filter="all" aria-pressed="true">
+        All 12 dishes / week
+      </button>
+      <button type="button" class="filter-pill js-filter-btn" data-filter="chicken" aria-pressed="false">
+        Chicken &amp; Egg
+      </button>
+      <button type="button" class="filter-pill js-filter-btn" data-filter="seafood" aria-pressed="false">
+        Fish &amp; Prawns
+      </button>
+      <button type="button" class="filter-pill js-filter-btn" data-filter="veg" aria-pressed="false">
+        Paneer / Tofu / Soya
+      </button>
+    </div>
+
+    {
+      weeks.map((w) => (
+        <div class="menu-days js-week-panel" data-week-panel={String(w)} hidden={w !== 1}>
+          {dishesForWeek(w).map(({ day, lunch, dinner }) => (
+            <div class="menu-day-row js-day-row">
+              <div class="menu-day-label">
+                <p class="menu-day-name">{day}</p>
+                <p class="menu-day-sub">Week {w}</p>
+              </div>
+
+              {[lunch, dinner].map((dish) => {
+                if (!dish) return <div />;
+                const thumb = dishThumb(dish.name);
+                const cat = dishCategory(dish);
+                const cutMacros = dish.nutrition.cut;
+                return (
+                  <article
+                    class="dish-slot js-dish-slot"
+                    data-category={cat}
+                    data-nutrition={serializeNutrition(dish)}
+                  >
+                    {thumb ? (
+                      <img class="dish-thumb" src={thumb} alt={dish.name} width="164" height="164" decoding="async" />
+                    ) : null}
+                    <div class="dish-content">
+                      <span class="dish-meal-badge">{dish.meal}</span>
+                      <h3 class="dish-name">{dish.name}</h3>
+                      <p class="dish-desc">{dish.desc}</p>
+                      <div class="dish-footer">
+                        <span class="dish-macros tabular js-dish-macros">
+                          {cutMacros[0]} kcal · {cutMacros[1]} g protein
+                        </span>
+                        {dish.allergens.length > 0 ? (
+                          <div class="allergen-list" aria-label={`Allergens: ${dish.allergens.join(", ")}`}>
+                            {dish.allergens.map((a) => (
+                              <span class="allergen-chip">{a}</span>
+                            ))}
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      ))
+    }
+
+    <p class="menu-footnote">
+      <strong>Allergens:</strong>{" "}
+      {ALLERGEN_LEGEND.map((a, i) => `${a.code} ${a.label}${i < ALLERGEN_LEGEND.length - 1 ? " · " : "."}`)} Menu may
+      vary slightly. Tell us about any food allergies before your first delivery.
+    </p>
+  </div>
+</section>
+
+<script>
+  const weekBtns = document.querySelectorAll<HTMLButtonElement>(".js-week-btn");
+  const weekPanels = document.querySelectorAll<HTMLElement>(".js-week-panel");
+  const optionBtns = document.querySelectorAll<HTMLButtonElement>(".js-option-btn");
+  const filterBtns = document.querySelectorAll<HTMLButtonElement>(".js-filter-btn");
+  const dishSlots = document.querySelectorAll<HTMLElement>(".js-dish-slot");
+
+  let activeWeek = "1";
+  let activeOption = "cut";
+  let activeFilter = "all";
+
+  function syncMenu() {
+    weekBtns.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.week === activeWeek)));
+    weekPanels.forEach((panel) => {
+      panel.hidden = panel.dataset.weekPanel !== activeWeek;
+    });
+    optionBtns.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.option === activeOption)));
+    filterBtns.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.filter === activeFilter)));
+
+    dishSlots.forEach((slot) => {
+      const raw = slot.dataset.nutrition;
+      if (raw) {
+        const parsed = JSON.parse(raw) as Record<string, [number, number]>;
+        const pair = parsed[activeOption];
+        const label = slot.querySelector(".js-dish-macros");
+        if (pair && label) {
+          label.textContent = `${pair[0]} kcal · ${pair[1]} g protein`;
+        }
+      }
+      const match = activeFilter === "all" || slot.dataset.category === activeFilter;
+      slot.style.display = match ? "" : "none";
+    });
+
+    document.querySelectorAll<HTMLElement>(".js-day-row").forEach((row) => {
+      const visibleCount = Array.from(row.querySelectorAll<HTMLElement>(".js-dish-slot")).filter(
+        (s) => s.style.display !== "none",
+      ).length;
+      row.style.display = visibleCount > 0 ? "" : "none";
+    });
+  }
+
+  const initialOpt = new URLSearchParams(window.location.search).get("option");
+  if (initialOpt === "lean" || initialOpt === "cut" || initialOpt === "balance" || initialOpt === "build") {
+    activeOption = initialOpt;
+    syncMenu();
+  }
+
+  weekBtns.forEach((btn) =>
+    btn.addEventListener("click", () => {
+      activeWeek = btn.dataset.week ?? "1";
+      syncMenu();
+    }),
+  );
+  optionBtns.forEach((btn) =>
+    btn.addEventListener("click", () => {
+      activeOption = btn.dataset.option ?? "cut";
+      syncMenu();
+    }),
+  );
+  filterBtns.forEach((btn) =>
+    btn.addEventListener("click", () => {
+      activeFilter = btn.dataset.filter ?? "all";
+      syncMenu();
+    }),
+  );
+</script>

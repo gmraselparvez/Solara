@@ -1,0 +1,1046 @@
+[
+ {
+  "week": 1,
+  "day": "Sunday",
+  "meal": "lunch",
+  "name": "Lemon Herb Chicken Bowl",
+  "desc": "Grilled chicken, herbed yellow rice, sautéed long beans, carrot, capsicum and potato, lemon-herb olive oil",
+  "allergens": [],
+  "nutrition": {
+   "lean": [
+    456,
+    33
+   ],
+   "cut": [
+    599,
+    42
+   ],
+   "balance": [
+    705,
+    48
+   ],
+   "build": [
+    848,
+    57
+   ]
+  }
+ },
+ {
+  "week": 1,
+  "day": "Sunday",
+  "meal": "dinner",
+  "name": "Smoky Garlic Prawns",
+  "desc": "Crunchy coleslaw, garlic brown bread toast, egg mayo",
+  "allergens": [
+   "Sh",
+   "E",
+   "D",
+   "G"
+  ],
+  "nutrition": {
+   "lean": [
+    446,
+    42
+   ],
+   "cut": [
+    599,
+    55
+   ],
+   "balance": [
+    704,
+    63
+   ],
+   "build": [
+    850,
+    74
+   ]
+  }
+ },
+ {
+  "week": 1,
+  "day": "Monday",
+  "meal": "lunch",
+  "name": "Korean Paneer/Tofu & Soya Bowl",
+  "desc": "Gochujang-glazed paneer or tofu with soya, roasted chickpeas, garden vegetables, soy-sesame drizzle",
+  "allergens": [
+   "D",
+   "S",
+   "Se",
+   "G"
+  ],
+  "nutrition": {
+   "lean": [
+    453,
+    33
+   ],
+   "cut": [
+    603,
+    43
+   ],
+   "balance": [
+    699,
+    51
+   ],
+   "build": [
+    853,
+    62
+   ]
+  }
+ },
+ {
+  "week": 1,
+  "day": "Monday",
+  "meal": "dinner",
+  "name": "Lemon Garlic Chicken",
+  "desc": "Lemon-garlic chicken, herbed rice, sautéed vegetables, mushroom gravy",
+  "allergens": [
+   "D"
+  ],
+  "nutrition": {
+   "lean": [
+    454,
+    35
+   ],
+   "cut": [
+    597,
+    44
+   ],
+   "balance": [
+    705,
+    52
+   ],
+   "build": [
+    854,
+    63
+   ]
+  }
+ },
+ {
+  "week": 1,
+  "day": "Tuesday",
+  "meal": "lunch",
+  "name": "Creamy Chicken Fettuccine",
+  "desc": "House-made whole wheat fettuccine, chicken, mushroom and fresh coriander, skimmed milk garlic sauce",
+  "allergens": [
+   "G",
+   "D"
+  ],
+  "nutrition": {
+   "lean": [
+    451,
+    41
+   ],
+   "cut": [
+    597,
+    53
+   ],
+   "balance": [
+    695,
+    61
+   ],
+   "build": [
+    849,
+    72
+   ]
+  }
+ },
+ {
+  "week": 1,
+  "day": "Tuesday",
+  "meal": "dinner",
+  "name": "Smoky Paneer/Tofu Fajita Bowl",
+  "desc": "Fajita-spiced paneer or tofu with egg white, kidney beans, rice, charred capsicum and onion, smoky tomato-paprika salsa",
+  "allergens": [
+   "D",
+   "S",
+   "E"
+  ],
+  "nutrition": {
+   "lean": [
+    469,
+    30
+   ],
+   "cut": [
+    607,
+    41
+   ],
+   "balance": [
+    702,
+    48
+   ],
+   "build": [
+    846,
+    59
+   ]
+  }
+ },
+ {
+  "week": 1,
+  "day": "Wednesday",
+  "meal": "lunch",
+  "name": "Velvet Garden Delight – Chicken",
+  "desc": "Chicken, chickpeas, kidney beans, mushroom and greens, creamy-minty yogurt",
+  "allergens": [
+   "D"
+  ],
+  "nutrition": {
+   "lean": [
+    452,
+    43
+   ],
+   "cut": [
+    595,
+    56
+   ],
+   "balance": [
+    695,
+    64
+   ],
+   "build": [
+    845,
+    77
+   ]
+  }
+ },
+ {
+  "week": 1,
+  "day": "Wednesday",
+  "meal": "dinner",
+  "name": "Grilled Dory, Cumin Rice",
+  "desc": "Grilled dory fillet, cumin rice, creamy sautéed mushroom, mint-coriander chutney",
+  "allergens": [
+   "F",
+   "D"
+  ],
+  "nutrition": {
+   "lean": [
+    447,
+    38
+   ],
+   "cut": [
+    605,
+    48
+   ],
+   "balance": [
+    697,
+    54
+   ],
+   "build": [
+    852,
+    64
+   ]
+  }
+ },
+ {
+  "week": 1,
+  "day": "Thursday",
+  "meal": "lunch",
+  "name": "Chicken Kabab Harvest Bowl",
+  "desc": "Chargrilled chicken kabab, herbed rice, sautéed vegetables, mint yogurt",
+  "allergens": [
+   "D"
+  ],
+  "nutrition": {
+   "lean": [
+    453,
+    36
+   ],
+   "cut": [
+    595,
+    45
+   ],
+   "balance": [
+    703,
+    53
+   ],
+   "build": [
+    853,
+    64
+   ]
+  }
+ },
+ {
+  "week": 1,
+  "day": "Thursday",
+  "meal": "dinner",
+  "name": "Mediterranean Paneer/Tofu Bowl",
+  "desc": "Paneer or tofu with egg white, chickpeas, roasted mushroom, lemon-garlic olive oil",
+  "allergens": [
+   "D",
+   "S",
+   "E"
+  ],
+  "nutrition": {
+   "lean": [
+    450,
+    33
+   ],
+   "cut": [
+    597,
+    43
+   ],
+   "balance": [
+    699,
+    50
+   ],
+   "build": [
+    848,
+    61
+   ]
+  }
+ },
+ {
+  "week": 1,
+  "day": "Friday",
+  "meal": "lunch",
+  "name": "Egg & Chicken Garden Bowl",
+  "desc": "Egg and chicken, herbed brown rice, sweet corn, garden salad, egg mayo",
+  "allergens": [
+   "E",
+   "D"
+  ],
+  "nutrition": {
+   "lean": [
+    446,
+    35
+   ],
+   "cut": [
+    596,
+    44
+   ],
+   "balance": [
+    697,
+    52
+   ],
+   "build": [
+    844,
+    63
+   ]
+  }
+ },
+ {
+  "week": 1,
+  "day": "Friday",
+  "meal": "dinner",
+  "name": "Soya Keema Wrap",
+  "desc": "Spiced soya keema in a whole wheat wrap, crunchy vegetables, soy-sesame slaw, Friday dessert",
+  "allergens": [
+   "S",
+   "Se",
+   "G",
+   "E",
+   "D"
+  ],
+  "nutrition": {
+   "lean": [
+    470,
+    32
+   ],
+   "cut": [
+    610,
+    42
+   ],
+   "balance": [
+    704,
+    49
+   ],
+   "build": [
+    845,
+    58
+   ]
+  }
+ },
+ {
+  "week": 2,
+  "day": "Sunday",
+  "meal": "lunch",
+  "name": "Lemon Pepper Chicken",
+  "desc": "Lemon-pepper chicken, vegetable rice, creamy sautéed mushroom",
+  "allergens": [
+   "D"
+  ],
+  "nutrition": {
+   "lean": [
+    447,
+    35
+   ],
+   "cut": [
+    596,
+    45
+   ],
+   "balance": [
+    702,
+    53
+   ],
+   "build": [
+    849,
+    64
+   ]
+  }
+ },
+ {
+  "week": 2,
+  "day": "Sunday",
+  "meal": "dinner",
+  "name": "Creamy Garlic Paneer/Tofu",
+  "desc": "Paneer or tofu with soya, roasted potatoes, sautéed greens, garlic yogurt",
+  "allergens": [
+   "D",
+   "S"
+  ],
+  "nutrition": {
+   "lean": [
+    451,
+    35
+   ],
+   "cut": [
+    604,
+    44
+   ],
+   "balance": [
+    698,
+    52
+   ],
+   "build": [
+    854,
+    64
+   ]
+  }
+ },
+ {
+  "week": 2,
+  "day": "Monday",
+  "meal": "lunch",
+  "name": "Soya Keema Rice Bowl",
+  "desc": "Spiced soya keema, yellow rice, sautéed vegetables, mint yogurt",
+  "allergens": [
+   "S",
+   "D"
+  ],
+  "nutrition": {
+   "lean": [
+    448,
+    36
+   ],
+   "cut": [
+    603,
+    45
+   ],
+   "balance": [
+    694,
+    52
+   ],
+   "build": [
+    849,
+    62
+   ]
+  }
+ },
+ {
+  "week": 2,
+  "day": "Monday",
+  "meal": "dinner",
+  "name": "Velvet Garden Delight – Egg",
+  "desc": "Whole eggs and egg whites, kidney beans, mushroom, crunchy vegetables, boiled-egg mayo",
+  "allergens": [
+   "E",
+   "D"
+  ],
+  "nutrition": {
+   "lean": [
+    452,
+    37
+   ],
+   "cut": [
+    606,
+    49
+   ],
+   "balance": [
+    694,
+    57
+   ],
+   "build": [
+    855,
+    70
+   ]
+  }
+ },
+ {
+  "week": 2,
+  "day": "Tuesday",
+  "meal": "lunch",
+  "name": "Crispy Chicken Tenders",
+  "desc": "Crumbed chicken tenders, vegetable rice, mushroom gravy, tomato-chilli dip",
+  "allergens": [
+   "G",
+   "E",
+   "D"
+  ],
+  "nutrition": {
+   "lean": [
+    445,
+    36
+   ],
+   "cut": [
+    605,
+    47
+   ],
+   "balance": [
+    696,
+    52
+   ],
+   "build": [
+    849,
+    62
+   ]
+  }
+ },
+ {
+  "week": 2,
+  "day": "Tuesday",
+  "meal": "dinner",
+  "name": "Creamy Prawn Fettuccine",
+  "desc": "House-made whole wheat fettuccine, prawns, mushroom and spinach, skimmed milk garlic sauce",
+  "allergens": [
+   "Sh",
+   "G",
+   "D"
+  ],
+  "nutrition": {
+   "lean": [
+    453,
+    39
+   ],
+   "cut": [
+    603,
+    51
+   ],
+   "balance": [
+    694,
+    58
+   ],
+   "build": [
+    853,
+    69
+   ]
+  }
+ },
+ {
+  "week": 2,
+  "day": "Wednesday",
+  "meal": "lunch",
+  "name": "Spinach Paneer/Tofu Rice Bowl",
+  "desc": "Paneer or tofu with egg white in garlic spinach, herbed rice, sautéed vegetables, crunchy salad, lemon-herb olive oil",
+  "allergens": [
+   "D",
+   "S",
+   "E"
+  ],
+  "nutrition": {
+   "lean": [
+    467,
+    30
+   ],
+   "cut": [
+    603,
+    40
+   ],
+   "balance": [
+    698,
+    47
+   ],
+   "build": [
+    845,
+    56
+   ]
+  }
+ },
+ {
+  "week": 2,
+  "day": "Wednesday",
+  "meal": "dinner",
+  "name": "Smoky Chicken Wrap",
+  "desc": "Smoky paprika chicken and capsicum in a whole wheat wrap, egg mayo",
+  "allergens": [
+   "G",
+   "E",
+   "D"
+  ],
+  "nutrition": {
+   "lean": [
+    450,
+    39
+   ],
+   "cut": [
+    599,
+    51
+   ],
+   "balance": [
+    695,
+    59
+   ],
+   "build": [
+    845,
+    71
+   ]
+  }
+ },
+ {
+  "week": 2,
+  "day": "Thursday",
+  "meal": "lunch",
+  "name": "Paneer/Tofu Tikka Rice Bowl",
+  "desc": "Grilled paneer or tofu tikka with egg white, herbed rice, sautéed vegetables, mushroom-carrot gravy",
+  "allergens": [
+   "D",
+   "S",
+   "E"
+  ],
+  "nutrition": {
+   "lean": [
+    471,
+    32
+   ],
+   "cut": [
+    595,
+    40
+   ],
+   "balance": [
+    698,
+    46
+   ],
+   "build": [
+    853,
+    56
+   ]
+  }
+ },
+ {
+  "week": 2,
+  "day": "Thursday",
+  "meal": "dinner",
+  "name": "Crispy Chicken Burger",
+  "desc": "Crispy chicken patty, house-made whole wheat bun, fresh slaw",
+  "allergens": [
+   "G",
+   "E"
+  ],
+  "nutrition": {
+   "lean": [
+    452,
+    38
+   ],
+   "cut": [
+    603,
+    49
+   ],
+   "balance": [
+    699,
+    56
+   ],
+   "build": [
+    854,
+    68
+   ]
+  }
+ },
+ {
+  "week": 2,
+  "day": "Friday",
+  "meal": "lunch",
+  "name": "Chicken Keema Rice",
+  "desc": "Chicken keema, herbed rice, sautéed carrot, mushroom, tomato and beans",
+  "allergens": [],
+  "nutrition": {
+   "lean": [
+    450,
+    34
+   ],
+   "cut": [
+    597,
+    44
+   ],
+   "balance": [
+    696,
+    51
+   ],
+   "build": [
+    851,
+    63
+   ]
+  }
+ },
+ {
+  "week": 2,
+  "day": "Friday",
+  "meal": "dinner",
+  "name": "Garlic Dory Harvest Bowl",
+  "desc": "Garlic-lemon dory, chickpeas, kidney beans, mushroom, sesame, baked potatoes, smoky tomato-paprika salsa, Friday dessert",
+  "allergens": [
+   "F",
+   "Se",
+   "D",
+   "E"
+  ],
+  "nutrition": {
+   "lean": [
+    460,
+    45
+   ],
+   "cut": [
+    598,
+    56
+   ],
+   "balance": [
+    701,
+    65
+   ],
+   "build": [
+    852,
+    79
+   ]
+  }
+ },
+ {
+  "week": 3,
+  "day": "Sunday",
+  "meal": "lunch",
+  "name": "BBQ Chicken Rice Bowl",
+  "desc": "BBQ-glazed grilled chicken, herbed yellow rice, long beans, carrot, capsicum and sweet corn",
+  "allergens": [],
+  "nutrition": {
+   "lean": [
+    452,
+    34
+   ],
+   "cut": [
+    597,
+    43
+   ],
+   "balance": [
+    703,
+    50
+   ],
+   "build": [
+    822,
+    58
+   ]
+  }
+ },
+ {
+  "week": 3,
+  "day": "Sunday",
+  "meal": "dinner",
+  "name": "Lemon Herb Dory",
+  "desc": "Dory fillet, garlic mushroom and spinach, roasted potatoes, lemon-herb olive oil",
+  "allergens": [
+   "F"
+  ],
+  "nutrition": {
+   "lean": [
+    451,
+    36
+   ],
+   "cut": [
+    603,
+    46
+   ],
+   "balance": [
+    699,
+    53
+   ],
+   "build": [
+    848,
+    62
+   ]
+  }
+ },
+ {
+  "week": 3,
+  "day": "Monday",
+  "meal": "lunch",
+  "name": "Smoky Paneer/Tofu & Soya Bowl",
+  "desc": "Smoky paprika paneer or tofu with soya, roasted cauliflower, cabbage-carrot slaw, soy-sesame drizzle",
+  "allergens": [
+   "D",
+   "S",
+   "Se"
+  ],
+  "nutrition": {
+   "lean": [
+    446,
+    33
+   ],
+   "cut": [
+    596,
+    44
+   ],
+   "balance": [
+    700,
+    51
+   ],
+   "build": [
+    852,
+    63
+   ]
+  }
+ },
+ {
+  "week": 3,
+  "day": "Monday",
+  "meal": "dinner",
+  "name": "Chilli Garlic Chicken",
+  "desc": "Chilli-garlic chicken, cumin rice, sautéed long beans and carrot, tomato-chilli dip",
+  "allergens": [],
+  "nutrition": {
+   "lean": [
+    450,
+    34
+   ],
+   "cut": [
+    600,
+    44
+   ],
+   "balance": [
+    695,
+    52
+   ],
+   "build": [
+    850,
+    64
+   ]
+  }
+ },
+ {
+  "week": 3,
+  "day": "Tuesday",
+  "meal": "lunch",
+  "name": "Prawn & Mushroom Fettuccine",
+  "desc": "House-made whole wheat fettuccine, prawns and mushroom, parmesan-garlic sauce",
+  "allergens": [
+   "Sh",
+   "G",
+   "D"
+  ],
+  "nutrition": {
+   "lean": [
+    454,
+    40
+   ],
+   "cut": [
+    605,
+    52
+   ],
+   "balance": [
+    693,
+    59
+   ],
+   "build": [
+    848,
+    70
+   ]
+  }
+ },
+ {
+  "week": 3,
+  "day": "Tuesday",
+  "meal": "dinner",
+  "name": "Chicken Chaat Bowl",
+  "desc": "Chaat-masala chicken, chickpeas, cucumber, tomato, pomegranate, herbed rice, mint yogurt",
+  "allergens": [
+   "D"
+  ],
+  "nutrition": {
+   "lean": [
+    445,
+    37
+   ],
+   "cut": [
+    602,
+    47
+   ],
+   "balance": [
+    702,
+    54
+   ],
+   "build": [
+    851,
+    64
+   ]
+  }
+ },
+ {
+  "week": 3,
+  "day": "Wednesday",
+  "meal": "lunch",
+  "name": "Velvet Garden Delight – Paneer/Tofu",
+  "desc": "Paneer or tofu with egg white, chickpeas, kidney beans, mushroom, pomegranate, crunchy greens, creamy-minty yogurt",
+  "allergens": [
+   "D",
+   "S",
+   "E"
+  ],
+  "nutrition": {
+   "lean": [
+    453,
+    36
+   ],
+   "cut": [
+    597,
+    47
+   ],
+   "balance": [
+    699,
+    55
+   ],
+   "build": [
+    853,
+    67
+   ]
+  }
+ },
+ {
+  "week": 3,
+  "day": "Wednesday",
+  "meal": "dinner",
+  "name": "Chicken Shashlik Bowl",
+  "desc": "Skewered chicken, grilled capsicum and onion, herbed rice, chickpea salad, smoky tomato-paprika salsa",
+  "allergens": [],
+  "nutrition": {
+   "lean": [
+    444,
+    35
+   ],
+   "cut": [
+    596,
+    45
+   ],
+   "balance": [
+    700,
+    52
+   ],
+   "build": [
+    851,
+    62
+   ]
+  }
+ },
+ {
+  "week": 3,
+  "day": "Thursday",
+  "meal": "lunch",
+  "name": "Soya Keema Corn Rice",
+  "desc": "Spiced soya keema, sweet corn vegetable rice, sautéed vegetables",
+  "allergens": [
+   "S"
+  ],
+  "nutrition": {
+   "lean": [
+    449,
+    35
+   ],
+   "cut": [
+    605,
+    45
+   ],
+   "balance": [
+    695,
+    51
+   ],
+   "build": [
+    849,
+    61
+   ]
+  }
+ },
+ {
+  "week": 3,
+  "day": "Thursday",
+  "meal": "dinner",
+  "name": "Baked Chicken Fingers",
+  "desc": "Baked crumbed chicken, cabbage slaw, baked potato wedges, egg-garlic mayo",
+  "allergens": [
+   "G",
+   "E",
+   "D"
+  ],
+  "nutrition": {
+   "lean": [
+    452,
+    38
+   ],
+   "cut": [
+    602,
+    49
+   ],
+   "balance": [
+    704,
+    55
+   ],
+   "build": [
+    849,
+    65
+   ]
+  }
+ },
+ {
+  "week": 3,
+  "day": "Friday",
+  "meal": "lunch",
+  "name": "Paneer/Tofu Tikka Chickpea Bowl",
+  "desc": "Paneer or tofu tikka with egg white, chickpeas, herbed rice, crunchy salad, lemon-herb olive oil",
+  "allergens": [
+   "D",
+   "S",
+   "E"
+  ],
+  "nutrition": {
+   "lean": [
+    473,
+    32
+   ],
+   "cut": [
+    598,
+    40
+   ],
+   "balance": [
+    700,
+    47
+   ],
+   "build": [
+    854,
+    58
+   ]
+  }
+ },
+ {
+  "week": 3,
+  "day": "Friday",
+  "meal": "dinner",
+  "name": "Pumpkin Soup & Chicken",
+  "desc": "Roasted pumpkin soup with shredded grilled chicken, garlic brown bread toast, Friday dessert",
+  "allergens": [
+   "G",
+   "D",
+   "E"
+  ],
+  "nutrition": {
+   "lean": [
+    441,
+    41
+   ],
+   "cut": [
+    607,
+    53
+   ],
+   "balance": [
+    678,
+    59
+   ],
+   "build": [
+    859,
+    71
+   ]
+  }
+ }
+]

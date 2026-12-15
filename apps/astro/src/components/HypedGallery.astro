@@ -1,0 +1,84 @@
+---
+import { HYPED_DISHES, STEPS } from "../data/salora";
+---
+
+<section id="hyped" class="section section--deep">
+  <div class="container">
+    <div class="gallery-top">
+      <div class="section-header" style="margin-bottom: 0;">
+        <p class="eyebrow">Signature bowls</p>
+        <h2 class="section-title">Our most hyped items</h2>
+        <p class="lead">Real bowls cooked in our Dhaka kitchen, shown with exact weighed calories and protein.</p>
+      </div>
+
+      <div class="gallery-controls">
+        <button id="hyped-prev" type="button" class="icon-btn" aria-label="Scroll dishes left">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button id="hyped-next" type="button" class="icon-btn" aria-label="Scroll dishes right">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="hyped-track" class="hyped-track" tabindex="0" aria-label="Most hyped SALORA bowls">
+      {
+        HYPED_DISHES.map((dish) => (
+          <article class="hyped-card">
+            <img src={dish.image} alt={dish.alt} width="1122" height="1402" decoding="async" />
+            <div class="hyped-overlay">
+              <h3 class="hyped-name">{dish.name}</h3>
+              <div class="hyped-meta tabular">
+                <span class="pill-tag">{dish.optionLabel}</span>
+                {dish.kcal !== undefined && dish.protein !== undefined ? (
+                  <span>
+                    {dish.kcal} kcal · {dish.protein} g protein
+                  </span>
+                ) : null}
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<section id="how" class="section">
+  <div class="container">
+    <div class="section-header">
+      <p class="eyebrow">Simple weekly rhythm</p>
+      <h2 class="section-title">How it works</h2>
+    </div>
+
+    <ol class="steps-grid">
+      {
+        STEPS.map((item) => (
+          <li class="step-card reveal">
+            <p class="step-num tabular">{item.step}</p>
+            <h3 class="step-title">{item.title}</h3>
+            <p class="step-body">{item.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<script>
+  const track = document.getElementById("hyped-track");
+  const prevBtn = document.getElementById("hyped-prev");
+  const nextBtn = document.getElementById("hyped-next");
+  if (track && prevBtn && nextBtn) {
+    prevBtn.addEventListener("click", () => {
+      track.scrollBy({ left: -324, behavior: "smooth" });
+    });
+    nextBtn.addEventListener("click", () => {
+      track.scrollBy({ left: 324, behavior: "smooth" });
+    });
+  }
+</script>

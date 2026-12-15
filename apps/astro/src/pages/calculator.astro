@@ -1,0 +1,267 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { CALCULATOR_CONFIG, CALORIE_OPTIONS, SITE } from "../data/salora";
+
+const serializedConfig = JSON.stringify(CALCULATOR_CONFIG);
+const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
+---
+
+<BaseLayout
+  title={`Find your option · ${SITE.name}`}
+  description="Answer six quick questions to estimate your daily energy needs and match to SALORA Lean, Cut, Balance or Build."
+  currentPath="/calculator"
+>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">SALORA Calorie Calculator</p>
+      <h1 class="display-title" style="margin-top: 0.5rem;">Find your option</h1>
+      <p class="lead" style="margin-top: 0.85rem; max-width: 62ch;">
+        Answer six quick questions. We estimate what you burn in a day using Mifflin-St Jeor and pick the option
+        whose two SALORA meals cover 65% of your target.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container two-col-app">
+      <form id="calc-form" class="panel-card form-grid" novalidate>
+        <div>
+          <span class="field-label">1. Biological sex (for Mifflin-St Jeor formula)</span>
+          <div class="choice-grid" role="group" aria-label="Sex">
+            <button type="button" class="choice-btn js-sex-btn" data-sex="female" aria-pressed="true">Female</button>
+            <button type="button" class="choice-btn js-sex-btn" data-sex="male" aria-pressed="false">Male</button>
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div>
+            <label class="field-label" for="calc-age">2. Age (years)</label>
+            <input id="calc-age" class="input-box tabular" type="number" min="14" max="90" value="28" />
+          </div>
+          <div>
+            <label class="field-label" for="calc-height">3. Height (cm)</label>
+            <input id="calc-height" class="input-box tabular" type="number" min="120" max="230" value="165" />
+          </div>
+          <div>
+            <label class="field-label" for="calc-weight">4. Weight (kg)</label>
+            <input id="calc-weight" class="input-box tabular" type="number" min="35" max="220" value="65" />
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="calc-activity">5. Weekly activity level</label>
+          <select id="calc-activity" class="select-box">
+            {
+              CALCULATOR_CONFIG.activityLevels.map((lvl, idx) => (
+                <option value={String(lvl.factor)} selected={idx === 1}>
+                  {lvl.label}
+                </option>
+              ))
+            }
+          </select>
+        </div>
+
+        <div>
+          <span class="field-label">6. Your goal</span>
+          <div class="choice-grid choice-grid--3" role="group" aria-label="Goal">
+            {
+              CALCULATOR_CONFIG.goals.map((g, idx) => (
+                <button
+                  type="button"
+                  class="choice-btn js-goal-btn"
+                  data-goal={g.key}
+                  aria-pressed={idx === 0 ? "true" : "false"}
+                >
+                  {g.label}
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <label style="display: flex; align-items: flex-start; gap: 0.65rem; cursor: pointer; font-size: 0.9rem; color: var(--color-muted);">
+          <input id="calc-medical" type="checkbox" style="margin-top: 0.25rem; width: 18px; height: 18px; accent-color: var(--color-brand);" />
+          <span>Pregnant, breastfeeding, or managing a medical condition requiring clinical nutrition advice</span>
+        </label>
+      </form>
+
+      <aside
+        id="calc-result-panel"
+        class="panel-card panel-card--sticky"
+        data-config={serializedConfig}
+        data-options={serializedOptions}
+        aria-live="polite"
+      >
+        <p class="eyebrow" style="color: #e6d1a8;">Your recommended option</p>
+        <h2 id="res-option-name" class="section-title" style="margin-top: 0.35rem; color: var(--color-cream);">
+          Lean
+        </h2>
+        <p id="res-option-tagline" style="margin-top: 0.25rem; color: rgb(251 239 225 / 0.85); font-size: 0.95rem;">
+          Lose weight on smaller portions
+        </p>
+
+        <div style="margin-top: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.84rem; color: rgb(251 239 225 / 0.88);">
+            <span>SALORA Lunch + Dinner (65%)</span>
+            <span id="res-meals-kcal" class="tabular" style="font-weight: 600;">960 kcal</span>
+          </div>
+          <div class="macro-bar" aria-hidden="true">
+            <div class="macro-bar-fill" style="width: 65%;"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: rgb(251 239 225 / 0.72); margin-top: 0.35rem;">
+            <span id="res-per-meal" class="tabular">~480 kcal / meal</span>
+            <span id="res-remainder" class="tabular">Breakfast &amp; snacks: ~517 kcal</span>
+          </div>
+        </div>
+
+        <div style="margin-top: 1.35rem;">
+          <div class="summary-line">
+            <span>Resting burn (BMR)</span>
+            <strong id="res-resting" class="tabular">1,390 kcal</strong>
+          </div>
+          <div class="summary-line">
+            <span>Daily burn (TDEE)</span>
+            <strong id="res-burn" class="tabular">1,911 kcal</strong>
+          </div>
+          <div class="summary-line">
+            <span>Daily goal target</span>
+            <strong id="res-target" class="tabular">1,529 kcal</strong>
+          </div>
+          <div class="summary-line" style="border-bottom: 0;">
+            <span>Matched option</span>
+            <strong id="res-match-macros" class="tabular">450 kcal · 36 g protein / meal</strong>
+          </div>
+        </div>
+
+        <div id="res-floor-note" class="alert-box" hidden>
+          Safety floor applied: we never recommend below 1,200 kcal/day (women) or 1,500 kcal/day (men).
+        </div>
+        <div id="res-extra-note" class="alert-box" hidden>
+          Your per-meal target exceeds 950 kcal — consider adding an extra protein portion when confirming your order.
+        </div>
+        <div id="res-referral-note" class="alert-box" hidden>
+          This calculator is designed for healthy adults aged 18–64. For pregnancy, breastfeeding, medical conditions
+          or under-18s, please ask your doctor for a daily calorie target first.
+        </div>
+
+        <div style="margin-top: 1.5rem; display: grid; gap: 0.75rem;">
+          <a id="res-plan-cta" class="btn btn--light btn--lg" style="width: 100%;" href="/plans?option=lean">
+            Choose a plan for Lean
+          </a>
+          <a id="res-menu-cta" class="btn btn--ghost-light" style="width: 100%;" href="/?option=lean#menu">
+            Preview Lean calories on menu
+          </a>
+        </div>
+
+        <details style="margin-top: 1.35rem; font-size: 0.82rem; color: rgb(251 239 225 / 0.78);">
+          <summary style="cursor: pointer; font-weight: 600;">How we compute this</summary>
+          <p style="margin-top: 0.5rem; line-height: 1.55;">
+            1. Resting burn (Mifflin-St Jeor): men 10 × kg + 6.25 × cm − 5 × age + 5; women − 161.
+            <br />
+            2. Multiplied by your activity factor = daily burn.
+            <br />
+            3. Adjusted for goal (−20% lose, 0% steady, +10% build) with 1,200 / 1,500 kcal safety floor.
+            <br />
+            4. SALORA&apos;s two meals cover 65% of your day, matched to the nearest option.
+          </p>
+        </details>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { calculate, type CalculatorConfig, type GoalKey, type Sex } from "@salora/core/calculator";
+  import type { CalorieOption } from "../data/salora";
+
+  const panel = document.getElementById("calc-result-panel");
+  if (panel) {
+    const config = JSON.parse(panel.dataset.config ?? "{}") as CalculatorConfig;
+    const options = JSON.parse(panel.dataset.options ?? "[]") as CalorieOption[];
+
+    let sex: Sex = "female";
+    let goal: GoalKey = "lose";
+
+    const ageEl = document.getElementById("calc-age") as HTMLInputElement;
+    const heightEl = document.getElementById("calc-height") as HTMLInputElement;
+    const weightEl = document.getElementById("calc-weight") as HTMLInputElement;
+    const activityEl = document.getElementById("calc-activity") as HTMLSelectElement;
+    const medicalEl = document.getElementById("calc-medical") as HTMLInputElement;
+
+    const sexBtns = document.querySelectorAll<HTMLButtonElement>(".js-sex-btn");
+    const goalBtns = document.querySelectorAll<HTMLButtonElement>(".js-goal-btn");
+
+    const nameEl = document.getElementById("res-option-name")!;
+    const taglineEl = document.getElementById("res-option-tagline")!;
+    const mealsKcalEl = document.getElementById("res-meals-kcal")!;
+    const perMealEl = document.getElementById("res-per-meal")!;
+    const remainderEl = document.getElementById("res-remainder")!;
+    const restingEl = document.getElementById("res-resting")!;
+    const burnEl = document.getElementById("res-burn")!;
+    const targetEl = document.getElementById("res-target")!;
+    const matchMacrosEl = document.getElementById("res-match-macros")!;
+    const floorNoteEl = document.getElementById("res-floor-note")!;
+    const extraNoteEl = document.getElementById("res-extra-note")!;
+    const referralNoteEl = document.getElementById("res-referral-note")!;
+    const ctaEl = document.getElementById("res-plan-cta") as HTMLAnchorElement;
+    const menuCtaEl = document.getElementById("res-menu-cta") as HTMLAnchorElement;
+
+    function updateCalc() {
+      const age = Math.min(90, Math.max(12, Number(ageEl.value) || 28));
+      const heightCm = Math.min(230, Math.max(120, Number(heightEl.value) || 165));
+      const weightKg = Math.min(220, Math.max(35, Number(weightEl.value) || 65));
+      const activityFactor = Number(activityEl.value) || 1.375;
+      const hasMedicalFlag = medicalEl.checked;
+
+      const res = calculate(
+        { sex, age, heightCm, weightKg, activityFactor, goal, hasMedicalFlag },
+        config,
+        options,
+      );
+
+      if (res.option) {
+        nameEl.textContent = res.option.name;
+        taglineEl.textContent = res.option.tagline;
+        matchMacrosEl.textContent = `${res.option.kcalPerMeal} kcal · ${res.option.proteinG} g protein / meal`;
+        ctaEl.href = `/plans?option=${res.option.slug}`;
+        ctaEl.textContent = `Choose a plan for ${res.option.name}`;
+        menuCtaEl.href = `/?option=${res.option.slug}#menu`;
+        menuCtaEl.textContent = `Preview ${res.option.name} calories on menu`;
+      }
+
+      mealsKcalEl.textContent = `${res.mealsKcal.toLocaleString("en-US")} kcal`;
+      perMealEl.textContent = `~${res.perMealKcal.toLocaleString("en-US")} kcal / meal`;
+      remainderEl.textContent = `Breakfast & snacks: ~${res.remainderKcal.toLocaleString("en-US")} kcal`;
+      restingEl.textContent = `${res.restingKcal.toLocaleString("en-US")} kcal`;
+      burnEl.textContent = `${res.burnKcal.toLocaleString("en-US")} kcal`;
+      targetEl.textContent = `${res.targetKcal.toLocaleString("en-US")} kcal`;
+
+      floorNoteEl.hidden = !res.floored;
+      extraNoteEl.hidden = !res.needsExtraPortion;
+      referralNoteEl.hidden = !res.needsReferral;
+    }
+
+    sexBtns.forEach((btn) =>
+      btn.addEventListener("click", () => {
+        sex = (btn.dataset.sex as Sex) || "female";
+        sexBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        updateCalc();
+      }),
+    );
+
+    goalBtns.forEach((btn) =>
+      btn.addEventListener("click", () => {
+        goal = (btn.dataset.goal as GoalKey) || "lose";
+        goalBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        updateCalc();
+      }),
+    );
+
+    [ageEl, heightEl, weightEl, activityEl, medicalEl].forEach((el) => {
+      el.addEventListener("input", updateCalc);
+      el.addEventListener("change", updateCalc);
+    });
+
+    updateCalc();
+  }
+</script>

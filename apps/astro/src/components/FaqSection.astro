@@ -1,0 +1,59 @@
+---
+import { FAQS } from "../data/salora";
+---
+
+<section id="faq" class="section section--sand">
+  <div class="container">
+    <div class="section-header">
+      <p class="eyebrow">Good to know</p>
+      <h2 class="section-title">Questions</h2>
+    </div>
+
+    <div class="faq-list">
+      {
+        FAQS.map((item, idx) => (
+          <details class="faq-item" open={idx === 0}>
+            <summary>
+              <span>{item.question}</span>
+              <span class="faq-plus" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+                </svg>
+              </span>
+            </summary>
+            <div class="faq-answer">
+              <p>{item.answer}</p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section section--brand">
+  <div class="container cta-banner">
+    <div>
+      <p class="eyebrow">3-day starter · No auto-renewal</p>
+      <h2 class="section-title" style="margin-top: 0.5rem;">Try SALORA for three days</h2>
+      <p class="lead" style="margin-top: 1rem;">
+        Start with 3 days from Tk 2,520 (Lean), lunch and dinner delivery included across Uttara, Mirpur, Gulshan
+        and Banani.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn--light btn--lg" href="/calculator">Find my option</a>
+        <a class="btn btn--ghost-light btn--lg" href="/plans">Compare plans &amp; prices</a>
+      </div>
+    </div>
+
+    <div class="cta-photo">
+      <img
+        src="/media/dish-creamy-mint-paneer-bowl.webp"
+        alt="Golden paneer cubes on a creamy mint sauce with cucumber, tomato and pomegranate in a SALORA bowl"
+        width="1122"
+        height="1402"
+        decoding="async"
+      />
+    </div>
+  </div>
+</section>

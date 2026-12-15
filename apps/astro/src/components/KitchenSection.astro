@@ -1,0 +1,152 @@
+---
+import { KITCHEN_BULLETS, KITCHEN_PILLARS } from "../data/salora";
+---
+
+<section id="kitchen" class="section kitchen-craft">
+  <img
+    class="kitchen-craft-bg"
+    src="/media/kitchen-bg.jpg"
+    alt=""
+    aria-hidden="true"
+    width="1600"
+    height="2000"
+    decoding="async"
+  />
+  <div class="container" style="position: relative; z-index: 2;">
+    <div style="text-align: center; max-width: 720px; margin-inline: auto;">
+      <p class="eyebrow">What goes into every SALORA meal</p>
+      <h2 class="section-title" style="margin-top: 0.5rem;">How we cook</h2>
+    </div>
+
+    <div class="kitchen-band" role="presentation">
+      <span class="kitchen-band-line" aria-hidden="true"></span>
+      <p class="kitchen-band-text">The SALORA kitchen</p>
+      <span class="kitchen-band-line" aria-hidden="true"></span>
+    </div>
+
+    <ul class="kitchen-grid">
+      {
+        KITCHEN_PILLARS.map((item) => (
+          <li class="kitchen-item reveal">
+            <div class="kitchen-icon" aria-hidden="true">
+              {item.icon === "olive-oil" && (
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 3s5 5.6 5 10a5 5 0 0 1-10 0c0-4.4 5-10 5-10z" />
+                  <path d="M10 15a2.5 2.5 0 0 0 3 1.5" stroke-linecap="round" />
+                </svg>
+              )}
+              {item.icon === "yogurt" && (
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M4 11h16a8 8 0 0 1-16 0z" />
+                  <path d="M8 19h8M15 6l3-3" stroke-linecap="round" />
+                </svg>
+              )}
+              {item.icon === "monk-fruit" && (
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z" />
+                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" stroke-linecap="round" />
+                </svg>
+              )}
+              {item.icon === "whole-wheat" && (
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 22V4M8 7l4 3 4-3M8 12l4 3 4-3M8 17l4 3 4-3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              )}
+              {item.icon === "weighed" && (
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M6 8h12l2 12H4L6 8z" />
+                  <circle cx="12" cy="5" r="2" />
+                  <path d="M12 12v3m0 0l2-1.5" stroke-linecap="round" />
+                </svg>
+              )}
+              {item.icon === "egg-mayo" && (
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 21c4 0 6.5-3.1 6.5-7C18.5 8.5 15 3 12 3S5.5 8.5 5.5 14c0 3.9 2.5 7 6.5 7z" />
+                </svg>
+              )}
+            </div>
+            <h3 class="kitchen-item-title">{item.title}</h3>
+            <p class="kitchen-item-body">{item.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container film-grid">
+    <div class="video-frame">
+      <video
+        id="kitchen-video"
+        poster="/media/kitchen-loop-poster.jpg"
+        muted
+        loop
+        playsinline
+        preload="none"
+        aria-label="Vegetables being chopped in the SALORA kitchen"
+      >
+        <source src="/media/kitchen-loop.mp4" type="video/mp4" />
+      </video>
+      <button id="kitchen-video-btn" type="button" class="video-play-btn" aria-label="Play kitchen clip">
+        <span class="video-play-circle">
+          <svg id="kitchen-play-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
+          </svg>
+        </span>
+      </button>
+    </div>
+
+    <div>
+      <p class="eyebrow">Inside the kitchen</p>
+      <h2 class="section-title" style="margin-top: 0.5rem;">We cook once, then weigh your portion</h2>
+      <p class="lead" style="margin-top: 1rem;">
+        Each day&apos;s lunch and dinner are cooked fresh from whole ingredients, then weighed out box by box to Lean,
+        Cut, Balance or Build.
+      </p>
+
+      <ul class="bullet-list">
+        {
+          KITCHEN_BULLETS.map((text) => (
+            <li class="bullet-item">
+              <span class="bullet-dot" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M5 12l5 5L20 7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span>{text}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div style="margin-top: 1.75rem;">
+        <a class="btn btn--secondary" href="/#menu">Explore all 36 dishes</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const video = document.getElementById("kitchen-video") as HTMLVideoElement | null;
+  const videoBtn = document.getElementById("kitchen-video-btn");
+  const playIcon = document.getElementById("kitchen-play-icon");
+  if (video && videoBtn && playIcon) {
+    const pausePath = '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />';
+    const playPath = '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />';
+
+    videoBtn.addEventListener("click", () => {
+      if (video.paused) {
+        void video.play().catch(() => {});
+        videoBtn.classList.add("is-playing");
+        videoBtn.setAttribute("aria-label", "Pause kitchen clip");
+        playIcon.innerHTML = pausePath;
+      } else {
+        video.pause();
+        videoBtn.classList.remove("is-playing");
+        videoBtn.setAttribute("aria-label", "Play kitchen clip");
+        playIcon.innerHTML = playPath;
+      }
+    });
+  }
+</script>

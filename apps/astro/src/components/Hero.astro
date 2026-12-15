@@ -1,0 +1,105 @@
+---
+import { HIGHLIGHTS } from "../data/salora";
+---
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Elevate Your Taste</p>
+      <h1 class="display-title">Healthy lunch and dinner, weighed for your goal</h1>
+      <p class="lead">
+        Crispy chicken tenders, creamy whole wheat fettuccine and a dessert every Friday — with every portion weighed
+        to your calorie target. Delivered Sunday to Friday in Uttara, Mirpur, Gulshan and Banani.
+      </p>
+      <div class="hero-actions">
+        <a id="hero-cta-calculator" class="btn btn--primary btn--lg" href="/calculator">Find my option in 1 minute</a>
+        <a id="hero-cta-menu" class="btn btn--secondary btn--lg" href="/#menu">See the 3-week menu</a>
+      </div>
+
+      <dl class="hero-facts">
+        <div>
+          <dt class="hero-fact-value tabular">36 dishes</dt>
+          <dd class="hero-fact-label">3-week rotating menu</dd>
+        </div>
+        <div>
+          <dt class="hero-fact-value tabular">450–850 kcal</dt>
+          <dd class="hero-fact-label">4 weighed meal sizes</dd>
+        </div>
+        <div>
+          <dt class="hero-fact-value tabular">Tk 760/day</dt>
+          <dd class="hero-fact-label">Lunch + dinner + delivery</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="hero-stage">
+      <div class="hero-visual-frame">
+        <img
+          class="hero-visual-img"
+          src="/media/velvet-garden-scene.webp"
+          alt="Velvet Garden Delight Chicken bowl with boiled egg, roasted potato, corn, beans, and fresh greens"
+          width="987"
+          height="827"
+          fetchpriority="high"
+        />
+      </div>
+
+      <div class="hero-proof-card">
+        <div class="hero-proof-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-3-1.5-5-3-7-.5 2-2 3-3 3 0-2.5-.5-4-1-6z" />
+          </svg>
+        </div>
+        <div class="hero-proof-meta">
+          <p class="hero-proof-kicker">Lean option · Sample bowl</p>
+          <p class="hero-proof-name">Velvet Garden Delight – Chicken</p>
+          <p class="hero-proof-macros tabular">452 kcal · 43 g protein</p>
+        </div>
+        <div class="hero-proof-price">
+          <p class="hero-proof-price-label">From</p>
+          <p class="hero-proof-price-val tabular">Tk 760/day</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--linen" style="padding-block: 3rem;">
+  <div class="container">
+    <ul class="highlights-grid">
+      {
+        HIGHLIGHTS.map((item) => (
+          <li class="highlight-card reveal">
+            <div class="highlight-icon" aria-hidden="true">
+              {item.icon === "utensils" && (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 3v18M17 3c2.5 2 3 5 0 7" stroke-linecap="round" />
+                </svg>
+              )}
+              {item.icon === "flame" && (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-3-1.5-5-3-7-.5 2-2 3-3 3 0-2.5-.5-4-1-6z" />
+                </svg>
+              )}
+              {item.icon === "calendar" && (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="5" width="18" height="16" rx="2" />
+                  <path d="M16 3v4M8 3v4M3 10h18" stroke-linecap="round" />
+                </svg>
+              )}
+              {item.icon === "truck" && (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 4h13v12H1zM14 8h5l4 4v4h-9z" />
+                  <circle cx="5.5" cy="18.5" r="2.5" />
+                  <circle cx="18.5" cy="18.5" r="2.5" />
+                </svg>
+              )}
+            </div>
+            <h2 class="highlight-title">{item.title}</h2>
+            <p class="highlight-body">{item.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

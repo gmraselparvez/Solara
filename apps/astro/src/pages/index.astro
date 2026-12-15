@@ -1,0 +1,38 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/Hero.astro";
+import HypedGallery from "../components/HypedGallery.astro";
+import OptionsSection from "../components/OptionsSection.astro";
+import MenuExplorer from "../components/MenuExplorer.astro";
+import KitchenSection from "../components/KitchenSection.astro";
+import CompareDeliverySection from "../components/CompareDeliverySection.astro";
+import FaqSection from "../components/FaqSection.astro";
+import { SITE } from "../data/salora";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FoodEstablishment",
+  name: SITE.name,
+  slogan: SITE.tagline,
+  description: SITE.description,
+  servesCuisine: "Healthy portion-controlled meals",
+  areaServed: SITE.area,
+  priceRange: "Tk 760–1,280 per day",
+  sameAs: [SITE.instagram],
+};
+---
+
+<BaseLayout
+  title={`${SITE.name} · Healthy lunch and dinner plans in Dhaka`}
+  description={SITE.description}
+  currentPath="/"
+  jsonLd={jsonLd}
+>
+  <Hero />
+  <HypedGallery />
+  <OptionsSection />
+  <MenuExplorer />
+  <KitchenSection />
+  <CompareDeliverySection />
+  <FaqSection />
+</BaseLayout>
