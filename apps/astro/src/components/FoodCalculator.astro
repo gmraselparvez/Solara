@@ -40,43 +40,21 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
           </ul>
         </div>
         <div class="field">
+          <label for="food-per100">Calories per 100 g</label>
+          <input id="food-per100" class="tabular" type="number" inputmode="decimal" min="0" max="900" step="any" />
+        </div>
+        <div class="field">
           <label for="food-weight">Weight (g)</label>
           <input id="food-weight" class="tabular" type="number" inputmode="decimal" min="1" max="5000" step="any" value="100" />
         </div>
         <button class="btn btn--light" type="submit">Add</button>
       </form>
-      <p id="food-hint" class="hint" role="status"></p>
-
-      <div id="food-portions" class="quick portions" role="group" aria-label="Portion size" hidden>
-        <button type="button" data-times="0.5"></button>
-        <button type="button" data-times="1"></button>
-        <button type="button" data-times="2"></button>
-      </div>
+      <p id="food-hint" class="hint" role="status">Not listed? Type its calories yourself.</p>
 
       <p class="quick-label">Or tap to add one serving</p>
       <div class="quick" role="group" aria-label="Add one serving">
         {quick.map((x) => <button type="button" class="js-quick" data-name={x.name}><span aria-hidden="true">+</span> {x.name.split(",")[0]}</button>)}
       </div>
-
-      <details id="custom" class="custom">
-        <summary>Food not listed? Add it yourself</summary>
-        <form id="custom-form" novalidate>
-          <div class="field field-name">
-            <label for="custom-name">Food name</label>
-            <input id="custom-name" type="text" maxlength="40" autocomplete="off" />
-          </div>
-          <div class="field">
-            <label for="custom-kcal">Calories per 100 g</label>
-            <input id="custom-kcal" type="number" inputmode="decimal" min="0" max="900" step="any" placeholder="On the packet" />
-          </div>
-          <div class="field">
-            <label for="custom-weight">Weight (g)</label>
-            <input id="custom-weight" class="tabular" type="number" inputmode="decimal" min="1" max="5000" step="any" value="100" />
-          </div>
-          <button class="btn btn--light" type="submit">Add</button>
-          <p id="custom-hint" class="hint" role="status"></p>
-        </form>
-      </details>
     </div>
 
     <div class="plate">
@@ -158,7 +136,7 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
   form {
     margin-top: 1.75rem;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 8rem auto;
+    grid-template-columns: minmax(0, 1fr) 10.5rem 7rem auto;
     align-items: end;
     gap: 0.75rem;
   }
@@ -192,8 +170,7 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     min-height: 52px;
   }
   input:focus-visible,
-  button:focus-visible,
-  summary:focus-visible {
+  button:focus-visible {
     outline: 3px solid #7ddba6;
     outline-offset: 2px;
   }
@@ -258,14 +235,6 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     font-size: 0.92rem;
     font-weight: 700;
   }
-  .quick[hidden] {
-    display: none;
-  }
-  .portions button[aria-pressed="true"] {
-    background: #a7f3d0;
-    border-color: #a7f3d0;
-    color: var(--brand-dark);
-  }
   .quick button {
     min-height: 42px;
     padding: 0.4rem 1rem;
@@ -282,45 +251,6 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     background: var(--white);
     color: var(--brand-dark);
   }
-  .custom {
-    margin-top: 1.25rem;
-  }
-  summary {
-    width: fit-content;
-    padding-block: 0.4rem;
-    font-size: 0.95rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .custom form {
-    margin-top: 0.75rem;
-    grid-template-columns: minmax(0, 1fr) 10.5rem 7rem auto;
-  }
-  .custom .hint {
-    grid-column: 1 / -1;
-    margin-top: 0;
-  }
-  /* Adding your own food: only its own fields show, so there is one weight and one Add button */
-  .is-custom #food-form {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  /* The name is asked for once: in the search box if it was typed there, otherwise in this form */
-  .is-custom:not(.from-search) #food-form,
-  .from-search .field-name {
-    display: none;
-  }
-  .from-search .custom form {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
-  }
-  .is-custom #food-form > :not(.field-food),
-  .is-custom .quick,
-  .is-custom .quick-label {
-    display: none;
-  }
-  .custom .btn {
-    min-height: 52px;
-  }
-
   /* Foods in the bowl */
   .item {
     display: grid;
@@ -572,17 +502,10 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
   }
   @media (max-width: 640px) {
     form {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-    .field-food {
-      grid-column: 1 / -1;
-    }
-    .custom form,
-    .from-search .custom form {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .custom .field-name,
-    .custom .btn {
+    .field-food,
+    form .btn {
       grid-column: 1 / -1;
     }
     .item {
@@ -631,11 +554,7 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
-  const custom = $<HTMLDetailsElement>("custom");
-  const customName = $<HTMLInputElement>("custom-name");
-  const customKcal = $<HTMLInputElement>("custom-kcal");
-  const customWeight = $<HTMLInputElement>("custom-weight");
-  const customHint = $("custom-hint");
+  const per100 = $<HTMLInputElement>("food-per100");
 
   const items: Item[] = [];
   let picked: Picked | null = null;
@@ -679,13 +598,8 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     const any = visible().length > 0;
     list.hidden = !any;
     search.setAttribute("aria-expanded", String(any));
-    // Nothing found: open the short form with the name already filled in
-    custom.open = !any;
-    section.classList.toggle("from-search", !any);
-    if (!any) {
-      customName.value = search.value.trim().slice(0, 40);
-      hint.textContent = "Not in our list. Add its calories and weight below.";
-    } else if (!picked) hint.textContent = "";
+    if (!any) hint.textContent = "Not listed. Type its calories per 100 g.";
+    else if (!picked) hint.textContent = "";
     setActive(words.length ? 0 : -1);
   }
   function closeList() {
@@ -694,25 +608,20 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     search.removeAttribute("aria-activedescendant");
     active = -1;
   }
-  const portions = $("food-portions");
+  const readKcal = () => {
+    const n = Number(per100.value);
+    return per100.value !== "" && n >= 0 && n <= 900 ? n : null;
+  };
   function preview() {
     const grams = parseWeight(weight);
-    portions.hidden = !picked || picked.group === "custom";
-    if (picked) {
-      portions.querySelectorAll<HTMLButtonElement>("button").forEach((b) => {
-        const times = Number(b.dataset.times);
-        const g = Math.round(picked!.serving * times);
-        b.dataset.grams = String(g);
-        b.textContent = `${times === 0.5 ? "Half" : times} serving${times === 2 ? "s" : ""} · ${g} g`;
-        b.setAttribute("aria-pressed", String(grams === g));
-      });
-    }
-    if (picked && grams) hint.textContent = `${grams} g of ${picked.name} is ${fmt((picked.per100[0] * grams) / 100)} kcal.`;
+    const kcal = readKcal();
+    const name = search.value.trim();
+    if (name && grams && kcal !== null) hint.textContent = `${grams} g of ${name} is ${fmt((kcal * grams) / 100)} kcal.`;
   }
   function pick(food: Picked, focusWeight = true) {
     picked = food;
-    custom.open = false;
     search.value = food.name;
+    per100.value = String(food.per100[0]);
     weight.value = String(food.serving);
     closeList();
     preview();
@@ -725,8 +634,9 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
   search.addEventListener("focus", openList);
   search.addEventListener("click", openList);
   search.addEventListener("input", () => {
+    // The filled-in calories belonged to the food chosen before
+    if (picked) per100.value = "";
     picked = null;
-    portions.hidden = true;
     openList();
   });
   search.addEventListener("blur", closeList);
@@ -746,13 +656,8 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
   list.addEventListener("mousedown", (e) => e.preventDefault());
   options.forEach((o) => o.addEventListener("click", () => pick(readFood(o))));
   weight.addEventListener("input", preview);
+  per100.addEventListener("input", preview);
 
-  portions.addEventListener("click", (e) => {
-    const b = (e.target as HTMLElement).closest("button");
-    if (!b) return;
-    weight.value = b.dataset.grams!;
-    preview();
-  });
   section.querySelectorAll<HTMLElement>(".js-quick").forEach((b) =>
     b.addEventListener("click", () => {
       const food = readFood(options.find((o) => o.dataset.name === b.dataset.name)!);
@@ -760,45 +665,6 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
       added(food, food.serving);
     }),
   );
-
-  custom.addEventListener("toggle", () => {
-    section.classList.toggle("is-custom", custom.open);
-    if (!custom.open) section.classList.remove("from-search");
-  });
-  const readKcal = () => {
-    const kcal = Number(customKcal.value);
-    return customKcal.value !== "" && kcal >= 0 && kcal <= 900 ? kcal : null;
-  };
-  $("custom-form").addEventListener("input", () => {
-    const kcal = readKcal();
-    const grams = parseWeight(customWeight);
-    customHint.textContent = kcal !== null && grams ? `That is ${fmt((kcal * grams) / 100)} kcal.` : "";
-  });
-  $("custom-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = customName.value.trim();
-    const kcal = readKcal();
-    const grams = parseWeight(customWeight);
-    const problem: [HTMLInputElement, string] | null = !name
-      ? [customName, "Enter the food name."]
-      : kcal === null
-        ? [customKcal, "Enter the calories per 100 g, between 0 and 900."]
-        : !grams
-          ? [customWeight, "Enter a weight between 1 and 5,000 g."]
-          : null;
-    if (problem) {
-      customHint.textContent = problem[1];
-      problem[0].focus();
-      return;
-    }
-    const food: Picked = { name, group: "custom", per100: [kcal!, 0, 0, 0], serving: 100 };
-    addItem(food, grams!);
-    added(food, grams!);
-    picked = null;
-    search.value = customName.value = customKcal.value = customHint.textContent = "";
-    customWeight.value = "100";
-    custom.open = false;
-  });
 
   /* ---------- Bowl ---------- */
   const kcalOf = (i: Item) => Math.round((i.per100[0] * i.grams) / 100);
@@ -910,25 +776,39 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
 
   $("food-form").addEventListener("submit", (e) => {
     e.preventDefault();
+    const name = search.value.trim();
     // Typed the full name without choosing it from the list
-    const typed = options.find((o) => o.dataset.name!.toLowerCase() === search.value.trim().toLowerCase());
-    if (!picked && typed) picked = readFood(typed);
-    if (!picked) {
-      hint.textContent = "Choose a food from the list first.";
-      search.focus();
-      return;
+    const typed = options.find((o) => o.dataset.name!.toLowerCase() === name.toLowerCase());
+    if (!picked && typed) {
+      picked = readFood(typed);
+      if (per100.value === "") per100.value = String(picked.per100[0]);
     }
+    const kcal = readKcal();
     const grams = parseWeight(weight);
-    if (!grams) {
-      hint.textContent = "Enter a weight between 1 and 5,000 g.";
-      weight.focus();
+    const problem: [HTMLInputElement, string] | null = !name
+      ? [search, "Type a food first."]
+      : kcal === null
+        ? [per100, "Type the calories per 100 g, between 0 and 900."]
+        : !grams
+          ? [weight, "Enter a weight between 1 and 5,000 g."]
+          : null;
+    if (problem) {
+      problem[0].focus();
+      closeList();
+      hint.textContent = problem[1];
       return;
     }
-    addItem(picked, grams);
-    added(picked, grams);
+    // Not in the list, or its calories were changed: counted as the person's own food
+    const food: Picked =
+      picked && picked.per100[0] === kcal
+        ? picked
+        : { name: name.slice(0, 40), group: "custom", per100: [kcal!, 0, 0, 0], serving: 100 };
+    addItem(food, grams!);
+    added(food, grams!);
     picked = null;
-    portions.hidden = true;
-    search.value = "";
+    search.value = per100.value = "";
+    weight.value = "100";
+    closeList();
   });
   // The diary below keeps what is saved
   document.addEventListener("diary:date", (e) => {
