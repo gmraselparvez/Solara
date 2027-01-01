@@ -6,7 +6,7 @@ const menu = JSON.stringify(MENU_DISHES.map((d) => [d.week, d.day, d.meal, d.nam
 <section id="diary" class="section" data-menu={menu}>
   <div class="container">
     <h2 class="section-title">Your day, all counted</h2>
-    <p class="lead">Tick the SALORA meals you had. Food you save above is added too.</p>
+    <p class="lead">Tick the SALORA meals you had. Food you add above is counted too.</p>
 
     <div class="two-col-app cols">
       <div class="panel-card day">
@@ -253,7 +253,8 @@ const menu = JSON.stringify(MENU_DISHES.map((d) => [d.week, d.day, d.meal, d.nam
   import { addDays, dhakaToday, formatDay, rotationWeek, weekday } from "@salora/core/dates";
   import { MENU_ROTATION } from "../data/menu-rotation";
 
-  type Entry = { name: string; kcal: number };
+  type Food = { name: string; group: string; per100: [number, number, number, number]; grams: number };
+  type Entry = { name: string; kcal: number; food?: Food };
   type Day = { lunch?: Entry; dinner?: Entry; extras: Entry[] };
   type MenuRow = [number, string, "lunch" | "dinner", string, Record<string, [number, number]>];
 
@@ -265,11 +266,22 @@ const menu = JSON.stringify(MENU_DISHES.map((d) => [d.week, d.day, d.meal, d.nam
   const fmt = (n: number) => n.toLocaleString("en-US");
 
   let store: { option: string; days: Record<string, Day> } = { option: "", days: {} };
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (saved?.days) store = saved;
-  } catch {
-    /* storage blocked or unreadable: start empty */
+  let kept = true;
+  function read() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? "null");
+      store = saved?.days ? saved : { option: "", days: {} };
+    } catch {
+      /* storage blocked or unreadable: start empty */
+    }
+  }
+  read();
+  // Food saved before the bowl and the diary were joined has only a name like "Mango, 150 g"
+  function foodOf(e: Entry): Food {
+    if (e.food) return e.food;
+    const m = e.name.match(/^(.*), ([\d.]+)\s?g$/);
+    const grams = m ? Number(m[2]) : 100;
+    return { name: m ? m[1]! : e.name, group: "custom", per100: [(e.kcal * 100) / grams, 0, 0, 0], grams };
   }
   const today = dhakaToday();
   let date = today;
@@ -288,8 +300,9 @@ const menu = JSON.stringify(MENU_DISHES.map((d) => [d.week, d.day, d.meal, d.nam
   function save() {
     try {
       localStorage.setItem(KEY, JSON.stringify(store));
+      kept = true;
     } catch {
-      /* still works until the page closes */
+      kept = false; // still works until the page closes
     }
     render();
   }
@@ -352,7 +365,7 @@ const menu = JSON.stringify(MENU_DISHES.map((d) => [d.week, d.day, d.meal, d.nam
         ? "No SALORA delivery on Saturdays."
         : list.children.length
           ? ""
-          : "Choose your plan to see your meals, or add food above and press Save.";
+          : "Choose your plan to see your meals, or add food above.";
     $("diary-total").textContent = fmt(salora(d) + extra(d));
     $("diary-when").textContent = date === today ? "Today so far" : formatDay(date);
     $("diary-salora").textContent = `${fmt(salora(d))} kcal`;
@@ -382,7 +395,8 @@ const menu = JSON.stringify(MENU_DISHES.map((d) => [d.week, d.day, d.meal, d.nam
       }),
     );
     if (focused) $("diary-week").querySelector<HTMLElement>("[aria-current]")?.focus();
-    document.dispatchEvent(new CustomEvent("diary:date", { detail: date === today ? "today" : formatDay(date) }));
+    const label = date === today ? "today" : formatDay(date);
+    document.dispatchEvent(new CustomEvent("diary:day", { detail: { label, foods: d.extras.map(foodOf), kept } }));
   }
   function go(d: string) {
     date = d;
@@ -396,9 +410,19 @@ const menu = JSON.stringify(MENU_DISHES.map((d) => [d.week, d.day, d.meal, d.nam
   });
   $("diary-prev").addEventListener("click", () => go(addDays(date, -1)));
   $("diary-next").addEventListener("click", () => go(addDays(date, 1)));
-  document.addEventListener("diary:add", (e) => {
-    const foods = (e as CustomEvent<Entry[]>).detail;
-    update((d) => d.extras.push(...foods));
+  // Every change in the bowl above is saved at once
+  document.addEventListener("diary:foods", (e) => {
+    const foods = (e as CustomEvent<Food[]>).detail;
+    update((d) => {
+      d.extras = foods.map((f) => ({ name: `${f.name}, ${f.grams}\u00a0g`, kcal: Math.round((f.per100[0] * f.grams) / 100), food: f }));
+    });
+  });
+  // Another open tab changed the diary
+  window.addEventListener("storage", (e) => {
+    if (e.key !== KEY) return;
+    read();
+    select.value = store.option;
+    render();
   });
   render();
 </script>

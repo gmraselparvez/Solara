@@ -45,14 +45,13 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
 
     <div class="plate">
       <ul id="food-items" aria-label="Foods in your bowl"></ul>
-      <button id="food-clear" type="button" class="clear" hidden>Empty the bowl</button>
+      <button id="food-clear" type="button" class="clear" hidden>Remove all</button>
     </div>
 
     <div class="scale-side">
       <p class="total tabular"><strong id="food-kcal">0</strong> kcal</p>
       <p id="food-compare" class="compare" role="status">Your bowl is empty.</p>
-      <button id="food-save" type="button" class="btn btn--light" hidden><span>Save to <span id="food-save-day">today</span></span></button>
-      <p id="food-saved" class="hint" role="status"></p>
+      <a id="food-saved" class="saved" href="#diary" hidden><span id="food-saved-text"></span> <span aria-hidden="true">↓</span></a>
 
       <div class="scale" aria-hidden="true">
         <div class="bowl"><div id="bowl-fill" class="fill"></div></div>
@@ -367,8 +366,16 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
   }
 
   /* The scale */
-  #food-save {
-    margin-top: 1rem;
+  .saved {
+    display: inline-block;
+    margin-top: 0.9rem;
+    font-weight: 600;
+    color: var(--white);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .saved[hidden] {
+    display: none;
   }
   .total {
     font-size: 1.25rem;
@@ -809,9 +816,8 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     $("food-compare").textContent = compareText(total);
 
     $("food-clear").hidden = items.length === 0;
-    $("food-save").hidden = items.length === 0;
+    $("food-saved").hidden = items.length === 0;
     section.classList.toggle("is-empty", items.length === 0);
-    if (items.length) $("food-saved").textContent = "";
 
     // The bowl looks full at about 600 g
     const full = Math.max(600, grams);
@@ -821,17 +827,44 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     });
   }
 
+  /* ---------- Saving: the bowl is always the chosen day's extra food in the diary below ---------- */
+  type Saved = { name: string; group: string; per100: Per100; grams: number };
+  const toSave = (): Saved[] => items.map(({ name, group, per100, grams }) => ({ name, group, per100, grams }));
+  const signature = (foods: Saved[]) => JSON.stringify(foods.map((f) => [f.name, f.grams, f.per100[0]]));
+  function changed() {
+    render();
+    document.dispatchEvent(new CustomEvent("diary:foods", { detail: toSave() }));
+  }
+  document.addEventListener("diary:day", (e) => {
+    const { label, foods, kept } = (e as CustomEvent<{ label: string; foods: Saved[]; kept: boolean }>).detail;
+    $("food-saved-text").textContent = kept ? `Saved to ${label}` : "Not saved: this browser blocks saving";
+    if (signature(foods) === signature(toSave())) return;
+    items.splice(0).forEach((i) => {
+      i.row.remove();
+      i.layer.remove();
+    });
+    foods.forEach((f) => putItem({ ...f, serving: f.grams }, f.grams));
+    render();
+  });
+
   const clone = (id: string) => ($<HTMLTemplateElement>(id).content.firstElementChild!.cloneNode(true)) as HTMLElement;
   function added(food: Picked, grams: number) {
     hint.textContent = `Added ${grams} g of ${food.name}. Total ${fmt(items.reduce((s, i) => s + kcalOf(i), 0))} kcal.`;
   }
   function addItem(food: Picked, grams: number) {
+    putItem(food, grams);
+    const scale = section.querySelector<HTMLElement>(".scale")!;
+    scale.classList.remove("is-pressed");
+    void scale.offsetWidth; // restart the press animation
+    scale.classList.add("is-pressed");
+    changed();
+  }
+  function putItem(food: Picked, grams: number) {
     // The same food again adds to its weight instead of making a second row
     const same = items.find((i) => i.name === food.name && i.per100[0] === food.per100[0]);
     if (same) {
       same.grams = Math.min(5000, same.grams + grams);
       same.row.querySelector("input")!.value = String(same.grams);
-      render();
       return;
     }
     const row = clone("food-item");
@@ -846,7 +879,7 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
       const g = parseWeight(input);
       if (g) {
         item.grams = g;
-        render();
+        changed();
       }
     });
     input.addEventListener("blur", () => (input.value = String(item.grams)));
@@ -856,19 +889,13 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
       items.splice(items.indexOf(item), 1);
       row.remove();
       layer.remove();
-      render();
+      changed();
       search.focus({ preventScroll: true });
       closeList();
     });
     items.push(item);
     $("food-items").append(row);
     $("bowl-fill").append(layer);
-
-    const scale = section.querySelector<HTMLElement>(".scale")!;
-    scale.classList.remove("is-pressed");
-    void scale.offsetWidth; // restart the press animation
-    scale.classList.add("is-pressed");
-    render();
   }
 
   $("food-form").addEventListener("submit", async (e) => {
@@ -899,24 +926,12 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     preview();
     closeList();
   });
-  // The diary below keeps what is saved
-  document.addEventListener("diary:date", (e) => {
-    $("food-save-day").textContent = (e as CustomEvent<string>).detail;
-  });
-  $("food-save").addEventListener("click", () => {
-    const total = items.reduce((s, i) => s + kcalOf(i), 0);
-    const foods = items.map((i) => ({ name: `${i.name}, ${i.grams}\u00a0g`, kcal: kcalOf(i) }));
-    document.dispatchEvent(new CustomEvent("diary:add", { detail: foods }));
-    $("food-clear").click();
-    $("food-saved").textContent = `Saved ${fmt(total)} kcal to ${$("food-save-day").textContent}.`;
-    document.getElementById("diary")?.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth" });
-  });
   $("food-clear").addEventListener("click", () => {
     items.splice(0).forEach((i) => {
       i.row.remove();
       i.layer.remove();
     });
-    render();
+    changed();
     search.focus({ preventScroll: true });
     closeList();
   });
