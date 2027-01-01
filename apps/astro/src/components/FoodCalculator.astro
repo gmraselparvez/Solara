@@ -58,19 +58,24 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
         {quick.map((x) => <button type="button" class="js-quick" data-name={x.name}><span aria-hidden="true">+</span> {x.name.split(",")[0]}</button>)}
       </div>
 
-      <details class="custom">
-        <summary>Food not listed? Use the packet label</summary>
-        <div>
-          <div class="field">
+      <details id="custom" class="custom">
+        <summary>Food not listed? Add it yourself</summary>
+        <form id="custom-form" novalidate>
+          <div class="field field-name">
             <label for="custom-name">Food name</label>
             <input id="custom-name" type="text" maxlength="40" autocomplete="off" />
           </div>
           <div class="field">
             <label for="custom-kcal">Calories per 100 g</label>
-            <input id="custom-kcal" type="number" inputmode="decimal" min="0" max="900" step="any" />
+            <input id="custom-kcal" type="number" inputmode="decimal" min="0" max="900" step="any" placeholder="On the packet" />
           </div>
-          <button id="custom-use" class="btn btn--ghost-light" type="button">Use this food</button>
-        </div>
+          <div class="field">
+            <label for="custom-weight">Weight (g)</label>
+            <input id="custom-weight" class="tabular" type="number" inputmode="decimal" min="1" max="5000" step="any" value="100" />
+          </div>
+          <button class="btn btn--light" type="submit">Add</button>
+          <p id="custom-hint" class="hint" role="status"></p>
+        </form>
       </details>
     </div>
 
@@ -287,12 +292,30 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     font-weight: 700;
     cursor: pointer;
   }
-  .custom > div {
+  .custom form {
     margin-top: 0.75rem;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 11rem auto;
-    align-items: end;
-    gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr) 10.5rem 7rem auto;
+  }
+  .custom .hint {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+  /* Adding your own food: only its own fields show, so there is one weight and one Add button */
+  .is-custom #food-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The name is asked for once: in the search box if it was typed there, otherwise in this form */
+  .is-custom:not(.from-search) #food-form,
+  .from-search .field-name {
+    display: none;
+  }
+  .from-search .custom form {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  }
+  .is-custom #food-form > :not(.field-food),
+  .is-custom .quick,
+  .is-custom .quick-label {
+    display: none;
   }
   .custom .btn {
     min-height: 52px;
@@ -554,8 +577,13 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     .field-food {
       grid-column: 1 / -1;
     }
-    .custom > div {
-      grid-template-columns: minmax(0, 1fr);
+    .custom form,
+    .from-search .custom form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .custom .field-name,
+    .custom .btn {
+      grid-column: 1 / -1;
     }
     .item {
       grid-template-columns: 12px minmax(0, 1fr) auto 44px;
@@ -603,6 +631,12 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
+  const custom = $<HTMLDetailsElement>("custom");
+  const customName = $<HTMLInputElement>("custom-name");
+  const customKcal = $<HTMLInputElement>("custom-kcal");
+  const customWeight = $<HTMLInputElement>("custom-weight");
+  const customHint = $("custom-hint");
+
   const items: Item[] = [];
   let picked: Picked | null = null;
   let active = -1;
@@ -645,8 +679,13 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     const any = visible().length > 0;
     list.hidden = !any;
     search.setAttribute("aria-expanded", String(any));
-    if (!any) hint.textContent = "No match. Try another word, or use the packet label below.";
-    else if (!picked) hint.textContent = "";
+    // Nothing found: open the short form with the name already filled in
+    custom.open = !any;
+    section.classList.toggle("from-search", !any);
+    if (!any) {
+      customName.value = search.value.trim().slice(0, 40);
+      hint.textContent = "Not in our list. Add its calories and weight below.";
+    } else if (!picked) hint.textContent = "";
     setActive(words.length ? 0 : -1);
   }
   function closeList() {
@@ -672,6 +711,7 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
   }
   function pick(food: Picked, focusWeight = true) {
     picked = food;
+    custom.open = false;
     search.value = food.name;
     weight.value = String(food.serving);
     closeList();
@@ -721,15 +761,43 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     }),
   );
 
-  $("custom-use").addEventListener("click", () => {
-    const name = $<HTMLInputElement>("custom-name").value.trim();
-    const raw = $<HTMLInputElement>("custom-kcal").value;
-    const kcal = Number(raw);
-    if (!name || raw === "" || !(kcal >= 0 && kcal <= 900)) {
-      hint.textContent = "Enter a name, and calories per 100 g between 0 and 900.";
+  custom.addEventListener("toggle", () => {
+    section.classList.toggle("is-custom", custom.open);
+    if (!custom.open) section.classList.remove("from-search");
+  });
+  const readKcal = () => {
+    const kcal = Number(customKcal.value);
+    return customKcal.value !== "" && kcal >= 0 && kcal <= 900 ? kcal : null;
+  };
+  $("custom-form").addEventListener("input", () => {
+    const kcal = readKcal();
+    const grams = parseWeight(customWeight);
+    customHint.textContent = kcal !== null && grams ? `That is ${fmt((kcal * grams) / 100)} kcal.` : "";
+  });
+  $("custom-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = customName.value.trim();
+    const kcal = readKcal();
+    const grams = parseWeight(customWeight);
+    const problem: [HTMLInputElement, string] | null = !name
+      ? [customName, "Enter the food name."]
+      : kcal === null
+        ? [customKcal, "Enter the calories per 100 g, between 0 and 900."]
+        : !grams
+          ? [customWeight, "Enter a weight between 1 and 5,000 g."]
+          : null;
+    if (problem) {
+      customHint.textContent = problem[1];
+      problem[0].focus();
       return;
     }
-    pick({ name, group: "custom", per100: [kcal, 0, 0, 0], serving: 100 });
+    const food: Picked = { name, group: "custom", per100: [kcal!, 0, 0, 0], serving: 100 };
+    addItem(food, grams!);
+    added(food, grams!);
+    picked = null;
+    search.value = customName.value = customKcal.value = customHint.textContent = "";
+    customWeight.value = "100";
+    custom.open = false;
   });
 
   /* ---------- Bowl ---------- */

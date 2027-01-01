@@ -144,7 +144,7 @@ const bowlSize = (kcal: number) => `${Math.round(Math.sqrt(kcal / MAX_KCAL) * 10
 
   /* Full-width dark band: the colour runs past the container to both screen edges */
   .prep {
-    padding-block: var(--section-pad);
+    padding-block: max(var(--section-pad), 5.75rem) var(--section-pad);
     background: var(--brand-dark);
     box-shadow: 0 0 0 100vmax var(--brand-dark);
     clip-path: inset(0 -100vmax);

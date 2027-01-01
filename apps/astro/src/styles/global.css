@@ -142,8 +142,12 @@ ol {
 .section {
   --section-pad: clamp(4rem, 3rem + 3.5vw, 5.75rem);
   padding-block: var(--section-pad);
-  /* Menu links stop with the heading just below the header, not at the empty space above it */
-  scroll-margin-top: calc(-1 * var(--section-pad));
+}
+
+/* Linked sections start exactly at the top of the screen, with room for the floating header above the heading */
+:is(#menu, #kitchen, #delivery, #faq, #diary).section {
+  padding-top: max(var(--section-pad), 5.75rem);
+  scroll-margin-top: calc(-1 * (var(--header-h) + 1rem));
 }
 
 .section--surface,
