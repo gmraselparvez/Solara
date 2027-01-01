@@ -1,0 +1,91 @@
+---
+import { SITE } from "../data/salora";
+// The O is a bowl. Its sprout is a separate layer: the outer span grows once, the inner image sways.
+// They are kept apart so neither can interrupt or restart the other.
+// Size with --logo-w and recolour with --logo-filter on the parent.
+interface Props {
+  /** "load": grow when the page opens. "view": grow when scrolled into view. */
+  grow?: "load" | "view";
+}
+const { grow = "load" } = Astro.props;
+---
+
+<span class="logo-mark" data-grow={grow}>
+  <img src="/media/logo-base.png" alt={SITE.name} width="1408" height="472" />
+  <span class="logo-grow"><img class="logo-sprout" src="/media/logo-sprout.png" alt="" width="148" height="219" /></span>
+</span>
+
+<style>
+  .logo-mark {
+    position: relative;
+    display: block;
+    width: var(--logo-w, 90px);
+    max-width: 100%;
+  }
+  .logo-mark img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: var(--logo-filter, none);
+  }
+  .logo-grow {
+    position: absolute;
+    top: 0;
+    left: 52.131%;
+    width: 10.511%;
+    transform-origin: 20% 100%;
+  }
+  .logo-mark .logo-sprout {
+    transform-origin: 20% 100%;
+    will-change: transform;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .logo-mark[data-grow="load"] .logo-grow,
+    .logo-mark.is-growing .logo-grow {
+      animation: sprout-grow 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.25s backwards;
+    }
+    .logo-mark.is-waiting .logo-grow {
+      transform: scale(0);
+    }
+  }
+  @keyframes sprout-grow {
+    from {
+      transform: scale(0) rotate(-28deg);
+    }
+  }
+</style>
+
+<script>
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  // One soft sway per hover or tap. It eases in and out of rest and always finishes.
+  const steps = 60;
+  const frames = Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps;
+    const angle = 10 * Math.sin(4 * Math.PI * t) * Math.sin(Math.PI * t);
+    return { transform: `rotate(${angle.toFixed(3)}deg)` };
+  });
+  document.querySelectorAll<HTMLElement>(".logo-mark").forEach((mark) => {
+    const sprout = mark.querySelector<HTMLElement>(".logo-sprout");
+    if (!sprout) return;
+    let sway: Animation | undefined;
+    const play = () => {
+      if (sway?.playState === "running" || still.matches) return;
+      sway = sprout.animate(frames, { duration: 2200, easing: "linear" });
+    };
+    mark.addEventListener("pointerenter", play);
+    mark.closest("a")?.addEventListener("focus", play);
+
+    if (mark.dataset.grow === "view" && !still.matches) {
+      mark.classList.add("is-waiting");
+      const seen = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          seen.disconnect();
+          mark.classList.replace("is-waiting", "is-growing");
+        },
+        { threshold: 1 },
+      );
+      seen.observe(mark);
+    }
+  });
+</script>

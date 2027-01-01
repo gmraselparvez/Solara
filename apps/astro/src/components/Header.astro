@@ -1,4 +1,5 @@
 ---
+import Logo from "./Logo.astro";
 import { CALORIE_OPTIONS, SITE } from "../data/salora";
 
 interface Props {
@@ -24,11 +25,7 @@ const fmt = (n: number) => n.toLocaleString("en-US");
   <div class="sh-island">
     <div class="sh-left">
       <a class="sh-logo" href="/" aria-label={`${SITE.name} home`}>
-        <!-- The O is a bowl: its sprout is a separate layer so it can grow and sway -->
-        <span class="sh-mark">
-          <img src="/media/logo-base.png" alt={SITE.name} width="1408" height="472" />
-          <img class="sh-sprout" src="/media/logo-sprout.png" alt="" width="148" height="219" />
-        </span>
+        <Logo />
       </a>
       <span class="sh-sep" aria-hidden="true"></span>
       <a class="sh-status" href="/#delivery" title="Uttara, Mirpur, Gulshan & Banani">
@@ -247,59 +244,10 @@ const fmt = (n: number) => n.toLocaleString("en-US");
     min-width: 0;
   }
   .sh-logo {
+    --logo-w: 89.5px;
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;
-  }
-  .sh-mark {
-    position: relative;
-    display: block;
-  }
-  .sh-logo img {
-    display: block;
-    height: 30px;
-    width: auto;
-  }
-  .sh-logo .sh-sprout {
-    position: absolute;
-    top: 0;
-    left: 52.131%;
-    width: 10.511%;
-    height: auto;
-    transform-origin: 20% 100%;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .sh-sprout {
-      animation:
-        sprout-grow 1.1s cubic-bezier(0.3, 1.45, 0.5, 1) 0.35s backwards,
-        sprout-sway 1.8s ease-in-out 1.5s;
-    }
-    .sh-logo:hover .sh-sprout,
-    .sh-logo:active .sh-sprout,
-    .sh-logo:focus-visible .sh-sprout {
-      animation: sprout-sway-more 1.8s ease-in-out infinite;
-    }
-  }
-  @keyframes sprout-grow {
-    from {
-      transform: scale(0) rotate(-35deg);
-    }
-  }
-  @keyframes sprout-sway {
-    25% {
-      transform: rotate(7deg);
-    }
-    60% {
-      transform: rotate(-5deg);
-    }
-  }
-  @keyframes sprout-sway-more {
-    25% {
-      transform: rotate(9deg);
-    }
-    75% {
-      transform: rotate(-9deg);
-    }
   }
   .sh-sep {
     width: 1px;
@@ -728,8 +676,8 @@ const fmt = (n: number) => n.toLocaleString("en-US");
     }
   }
   @media (max-width: 520px) {
-    .sh-logo img:not(.sh-sprout) {
-      height: 26px;
+    .sh-logo {
+      --logo-w: 77.5px;
     }
     .sh-cta-text {
       display: none;
