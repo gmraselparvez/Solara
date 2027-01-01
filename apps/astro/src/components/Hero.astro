@@ -22,14 +22,15 @@ const facts = [
     <div class="hero-copy">
       <h1 id="hero-title">Healthy lunch &amp; dinner, <span>weighed for your goal.</span></h1>
       <p class="hero-sub">
-        Crispy chicken tenders, creamy whole wheat fettuccine and a Friday dessert. Cooked in olive oil, with zero
-        added sugar.
+        <span class="wide">Crispy chicken tenders, creamy whole wheat fettuccine and a Friday dessert. Cooked in olive
+        oil, with zero added sugar.</span>
+        <span class="narrow">Chef-made, cooked in olive oil with zero added sugar, and delivered in Dhaka.</span>
       </p>
       <div class="hero-actions">
         <a id="hero-cta-calculator" class="btn btn--primary btn--lg" href="/calculator">Find my option in 1 min</a>
         <a id="hero-cta-menu" class="btn btn--secondary btn--lg" href="/#menu">See the 3-week menu</a>
       </div>
-      <p class="hero-note tabular"><strong>From Tk {fromPerDay} a day</strong> on 21 days. No auto-renewal.</p>
+      <p class="hero-note tabular"><strong>From Tk {fromPerDay} a day</strong> on 21 days<span class="wide">. No auto-renewal.</span><span class="narrow">, delivery included</span></p>
     </div>
   </div>
 </section>
@@ -215,10 +216,75 @@ const facts = [
       border-top: 1px solid rgb(255 255 255 / 0.18);
     }
   }
-  @media (max-width: 560px) {
+  .narrow {
+    display: none;
+  }
+
+  /* Phones: message and button first, bowls large underneath on the same cream background */
+  @media (max-width: 640px) {
+    .wide {
+      display: none;
+    }
+    .narrow {
+      display: inline;
+    }
+    .hero {
+      display: flex;
+      flex-direction: column;
+      background: #eadfd0;
+    }
+    .hero-inner {
+      padding-block: 6.25rem 0;
+    }
+    .hero-copy {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    h1 {
+      max-width: none;
+      font-size: clamp(2.35rem, 11.4vw, 3.25rem);
+      line-height: 1.02;
+      text-wrap: balance;
+    }
+    h1 span {
+      display: block;
+    }
+    .hero-sub {
+      margin-top: 0.9rem;
+    }
+    .hero-note {
+      order: 1;
+      margin-top: 0.9rem;
+    }
+    .hero-actions {
+      order: 2;
+      margin-top: 1.25rem;
+      gap: 0.25rem;
+    }
     .hero-actions .btn {
       flex: 1 1 100%;
     }
+    .hero-actions .btn--secondary {
+      min-height: 46px;
+      padding-block: 0.4rem;
+      border-color: transparent;
+      background: none;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .hero-photo {
+      order: 1;
+      height: 84vw;
+      background: none;
+    }
+    .hero-bowls {
+      top: 0;
+      bottom: auto;
+      width: 104vw;
+    }
+  }
+  @media (max-width: 560px) {
     .facts strong {
       font-size: 1.05rem;
     }

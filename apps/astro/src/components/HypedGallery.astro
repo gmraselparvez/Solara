@@ -55,7 +55,8 @@ const lengths = CALORIE_OPTIONS[0]!.prices.map((p) => p.days);
           {questions.map((q) => <span>{q}</span>)}
         </div>
         <h3><span class="step-num">1</span>{STEPS[0].title}</h3>
-        <p>{STEPS[0].body}</p>
+        <p class="wide">{STEPS[0].body}</p>
+        <p class="narrow">Takes about a minute. We match you to Lean, Cut, Balance or Build.</p>
       </li>
       <li>
         <div class="step-visual step-visual--days tabular" aria-hidden="true">
@@ -67,16 +68,19 @@ const lengths = CALORIE_OPTIONS[0]!.prices.map((p) => p.days);
           ))}
         </div>
         <h3><span class="step-num">2</span>{STEPS[1].title}</h3>
-        <p>{STEPS[1].body}</p>
+        <p class="wide">{STEPS[1].body}</p>
+        <p class="narrow">Try 3 days first, or pay less per day on 7 or 21. No auto-renewal.</p>
       </li>
       <li>
         <div class="step-visual">
           <img src="/media/packaging.jpg" alt="Lidded SALORA bowls and a sealed bottle of green dressing, ready for delivery" width="1200" height="1500" loading="lazy" decoding="async" />
         </div>
         <h3><span class="step-num">3</span>{STEPS[2].title}</h3>
-        <p>{STEPS[2].body}</p>
+        <p class="wide">{STEPS[2].body}</p>
+        <p class="narrow">Two deliveries a day, Sunday to Friday. Every box shows its calories and protein.</p>
       </li>
     </ol>
+    <a class="btn btn--primary btn--lg narrow how-cta" href="/calculator">Start the 6 questions</a>
   </div>
 </section>
 
@@ -129,7 +133,7 @@ const lengths = CALORIE_OPTIONS[0]!.prices.map((p) => p.days);
   }
   /* Starts on the page grid, runs off the right edge */
   .track {
-    --edge: max(1.25rem, calc((100vw - var(--container-max)) / 2));
+    --edge: max(var(--gutter), calc((100vw - var(--container-max)) / 2));
     margin-top: 2.25rem;
     display: flex;
     gap: 1.25rem;
@@ -260,6 +264,10 @@ const lengths = CALORIE_OPTIONS[0]!.prices.map((p) => p.days);
     text-wrap: pretty;
   }
 
+  .narrow {
+    display: none;
+  }
+
   @media (max-width: 860px) {
     .steps {
       grid-template-columns: minmax(0, 1fr);
@@ -271,15 +279,68 @@ const lengths = CALORIE_OPTIONS[0]!.prices.map((p) => p.days);
   }
   @media (max-width: 640px) {
     .track {
-      --edge: 0.75rem;
       margin-top: 1.5rem;
       gap: 0.85rem;
     }
     .bowl {
       flex-basis: 70vw;
     }
-    .arrows {
+    .arrows,
+    .wide {
       display: none;
+    }
+    .narrow {
+      display: block;
+    }
+
+    /* How it works: a numbered path instead of three pictures */
+    .steps {
+      gap: 0;
+    }
+    .steps li {
+      position: relative;
+      padding: 0 0 1.75rem 3.75rem;
+    }
+    .steps li:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      top: 2.75rem;
+      bottom: 0;
+      left: calc(1.375rem - 1px);
+      width: 2px;
+      background: #94cdab;
+    }
+    .steps li:last-child {
+      padding-bottom: 0;
+    }
+    .step-visual {
+      display: none;
+    }
+    .steps h3 {
+      margin-top: 0;
+      min-height: 2.75rem;
+      align-items: center;
+      line-height: 1.25;
+    }
+    .step-num {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: grid;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 50%;
+      background: var(--brand);
+      color: var(--white);
+    }
+    .steps p {
+      margin-top: 0.15rem;
+      font-size: 1rem;
+    }
+    .how-cta {
+      margin-top: 2rem;
+      text-align: center;
     }
   }
   @media (prefers-reduced-motion: reduce) {

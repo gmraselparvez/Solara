@@ -122,15 +122,18 @@ ol {
   top: 1rem;
 }
 
-.container {
-  width: min(100% - 2.5rem, var(--container-max));
-  margin-inline: auto;
+/* --gutter is the space between the content and each screen edge */
+:root {
+  --gutter: 1.25rem;
 }
-
 @media (max-width: 640px) {
-  .container {
-    width: min(100% - 1.5rem, var(--container-max));
+  :root {
+    --gutter: 1.5rem;
   }
+}
+.container {
+  width: min(100% - 2 * var(--gutter), var(--container-max));
+  margin-inline: auto;
 }
 
 /* --------------------------------------------------------------------------
