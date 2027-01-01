@@ -271,7 +271,11 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
 
       chosenName.textContent = opt.name;
       chosenInfo.textContent = `${opt.kcalPerMeal} kcal · ${opt.proteinG} g protein / meal`;
-      titleEl.textContent = `${opt.name} · ${priceRow.label}`;
+      // "21-day" stays together if the title needs two lines
+      const days = document.createElement("span");
+      days.style.whiteSpace = "nowrap";
+      days.textContent = priceRow.label;
+      titleEl.replaceChildren(`${opt.name} · `, days);
       subEl.textContent = `${opt.kcalPerMeal} kcal · ${opt.proteinG} g protein per meal · ${priceRow.days * 2} meals`;
       totalEl.textContent = total.toLocaleString("en-US");
       perDayEl.textContent = perDay.toLocaleString("en-US");
