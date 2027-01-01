@@ -13,7 +13,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
-      <body className="bg-white">
+      {/* Browser extensions add attributes to <body>; that is not an error of ours */}
+      <body className="bg-white" suppressHydrationWarning>
         <BrandStyle tokens={DEFAULT_SETTINGS.theme} />
         <DesignSystemProvider>{children}</DesignSystemProvider>
       </body>

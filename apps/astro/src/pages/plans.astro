@@ -104,68 +104,153 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
 
       <aside
         id="plan-summary-panel"
-        class="panel-card panel-card--sticky"
+        class="sum"
         data-options={serializedOptions}
         data-basmati={String(SITE.basmatiPerDay)}
         aria-live="polite"
       >
-        <p class="eyebrow" style="color: #e6d1a8;">Plan summary</p>
-        <h2 id="sum-title" class="section-title" style="margin-top: 0.35rem; color: var(--color-cream);">
-          Lean · 21-day
-        </h2>
-        <p id="sum-sub" style="margin-top: 0.25rem; color: rgb(251 239 225 / 0.85); font-size: 0.92rem;">
-          450 kcal · 36 g protein per meal · 42 meals total
-        </p>
+        <img class="sum-bowl" src="/media/salora-open-bowl.webp" alt="" width="1000" height="998" />
+        <div class="sum-head">
+          <p class="sum-label">Your plan</p>
+          <h2 id="sum-title">Lean · 21-day</h2>
+          <p id="sum-sub" class="sum-sub">450 kcal · 36 g protein per meal · 42 meals total</p>
+        </div>
 
-        <div style="margin-top: 1.5rem;">
-          <p class="tabular" style="font-family: var(--font-heading); font-size: 2.5rem; font-weight: 600; line-height: 1.1; color: var(--color-white);">
-            Tk <span id="sum-total">15,960</span>
+        <dl class="sum-lines">
+          <div><dt>Rice</dt><dd id="sum-rice">Brown rice (included)</dd></div>
+          <div><dt>Delivery to</dt><dd id="sum-area">Uttara Sector 6</dd></div>
+          <div><dt>Pause</dt><dd>Up to {SITE.maxPauses} days, by 8 pm</dd></div>
+          <div><dt>Payment</dt><dd id="sum-payment" class="tabular">Tk 15,960 via bKash</dd></div>
+        </dl>
+        <div id="sum-cod-box" class="sum-cod" hidden>
+          Pay <strong id="sum-advance" class="tabular">Tk 760</strong> by bKash when ordering, then{" "}
+          <strong id="sum-cash-due" class="tabular">Tk 15,200</strong> in cash with your first meal.
+        </div>
+
+        <div class="sum-foot">
+          <p class="sum-total tabular">Tk <span id="sum-total">15,960</span></p>
+          <p class="sum-sub tabular">
+            Tk <span id="sum-per-day">760</span> a day · Tk <span id="sum-per-meal">380</span> a meal · delivery included
           </p>
-          <p class="tabular" style="margin-top: 0.3rem; font-size: 0.9rem; color: rgb(251 239 225 / 0.85);">
-            Tk <span id="sum-per-day">760</span>/day · Tk <span id="sum-per-meal">380</span>/meal · Delivery included
+          <button id="copy-summary-btn" type="button" class="btn btn--light btn--lg">Copy my order</button>
+          <p class="sum-next">
+            Then paste it in a message to <a href={SITE.instagram} target="_blank" rel="noopener noreferrer">@eat_salora on Instagram</a>
           </p>
-        </div>
-
-        <div style="margin-top: 1.35rem;">
-          <div class="summary-line">
-            <span>Rice choice</span>
-            <strong id="sum-rice">Brown rice (included)</strong>
-          </div>
-          <div class="summary-line">
-            <span>Delivery area</span>
-            <strong id="sum-area">Uttara Sector 6</strong>
-          </div>
-          <div class="summary-line">
-            <span>Pause allowance</span>
-            <strong>Up to {SITE.maxPauses} days (by 8 pm)</strong>
-          </div>
-          <div class="summary-line" style="border-bottom: 0;">
-            <span>Payment schedule</span>
-            <strong id="sum-payment" class="tabular">Tk 15,960 via bKash</strong>
-          </div>
-        </div>
-
-        <div id="sum-cod-box" class="alert-box" hidden>
-          With Cash on First Delivery: pay <strong id="sum-advance" class="tabular">Tk 760</strong> via bKash when
-          ordering, and <strong id="sum-cash-due" class="tabular">Tk 15,200</strong> in cash to our rider with your
-          first meal.
-        </div>
-
-        <div style="margin-top: 1.5rem; display: grid; gap: 0.75rem;">
-          <button id="copy-summary-btn" type="button" class="btn btn--light btn--lg" style="width: 100%;">
-            Copy order summary to message SALORA
-          </button>
-          <a class="btn btn--ghost-light" style="width: 100%;" href={SITE.instagram} target="_blank" rel="noopener noreferrer">
-            Open @eat_salora on Instagram
-          </a>
-          <p id="copy-feedback" role="status" style="font-size: 0.82rem; color: #a7e4be; text-align: center;" hidden>
-            ✓ Order summary copied — paste it into Instagram or WhatsApp to confirm your start date.
+          <p id="copy-feedback" class="sum-done" role="status" hidden>
+            ✓ Copied. Paste it into Instagram or WhatsApp to confirm your start date.
           </p>
         </div>
       </aside>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  /* Order summary: same height as the form beside it, price and button at the bottom */
+  .sum {
+    position: relative;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: clamp(1.5rem, 2.6vw, 2.25rem);
+    border-radius: var(--r-lg);
+    background: var(--brand);
+    color: var(--white);
+  }
+  .sum-bowl {
+    position: absolute;
+    top: -70px;
+    right: -80px;
+    width: 250px;
+    height: auto;
+    filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.3));
+  }
+  .sum-head {
+    position: relative;
+    padding-right: 130px;
+  }
+  .sum-label {
+    font-weight: 600;
+    color: #a7f3d0;
+  }
+  .sum h2 {
+    margin-top: 0.35rem;
+    font-size: clamp(2rem, 3.2vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+  .sum-sub {
+    margin-top: 0.6rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: rgb(255 255 255 / 0.82);
+  }
+  .sum-lines {
+    margin-block: auto;
+    padding-block: 1.75rem;
+  }
+  .sum-lines div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.16);
+  }
+  .sum-lines dt {
+    color: rgb(255 255 255 / 0.75);
+  }
+  .sum-lines dd {
+    font-weight: 700;
+    text-align: right;
+  }
+  .sum-cod {
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #a7f3d0;
+  }
+  .sum-total {
+    font-size: clamp(2.6rem, 4.2vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  .sum .btn {
+    width: 100%;
+    margin-top: 1.35rem;
+  }
+  .sum-next,
+  .sum-done {
+    margin-top: 0.9rem;
+    font-size: 0.92rem;
+    text-align: center;
+    color: rgb(255 255 255 / 0.85);
+  }
+  .sum-next a {
+    font-weight: 700;
+    color: var(--white);
+    text-underline-offset: 3px;
+  }
+  .sum-done {
+    color: #a7f3d0;
+  }
+  @media (max-width: 480px) {
+    .sum-bowl {
+      top: -50px;
+      right: -70px;
+      width: 190px;
+    }
+    .sum-head {
+      padding-right: 80px;
+    }
+    .sum h2 {
+      font-size: 1.75rem;
+      white-space: nowrap;
+    }
+  }
+</style>
 
 <script>
   import type { CalorieOption, OptionSlug } from "../data/salora";
