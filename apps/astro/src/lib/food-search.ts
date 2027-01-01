@@ -56,12 +56,15 @@ function match(words: string[]): Entry[] {
   for (const food of all) {
     let score = food.own ? -6 : 0;
     let ok = true;
-    for (const w of words) {
-      const at = food.terms.findIndex((t) => t.startsWith(w));
+    const used = new Set<number>();
+    for (const w of new Set(words)) {
+      // Each typed word needs its own word in the name: "chicken c" is chicken curry
+      const at = food.terms.findIndex((t, i) => !used.has(i) && t.startsWith(w));
       if (at < 0) {
         ok = false;
         break;
       }
+      used.add(at);
       // Earlier and whole-word matches first
       score += Math.min(at, 6) * 2 + (singular(food.terms[at]!) === w ? 0 : 4);
     }
@@ -85,9 +88,17 @@ export function findFoods(query: string, limit = 30): FoundFood[] {
   const plain = typed.map(singular);
   const translated = typed.flatMap((w) => split(WORDS[w] ?? WORDS[singular(w)] ?? w)).map(singular);
   const isBangla = translated.join() !== plain.join();
-  const usual = all.find((f) => f.name === USUAL[translated.join(" ")]);
+  const key = translated.join(" ");
+  // "piz" already means pizza ("chi" is left alone: chicken, not chips)
+  const usualKey = key in USUAL ? key : key.length > 2 && key !== "chi" ? Object.keys(USUAL).find((k) => k.startsWith(key)) : undefined;
+  const usual = usualKey ? all.find((f) => f.name === USUAL[usualKey]) : undefined;
   // A known Bangla word means that food first, then anything spelled like it
   const found = isBangla ? [...match(translated), ...match(plain)] : match(plain);
+  // Part of a Bangla word, like "khich"
+  if (!usual && !found.length && key.length > 2) {
+    const word = Object.keys(WORDS).find((w) => w.startsWith(key));
+    if (word) return findFoods(word, limit);
+  }
   return [...new Set(usual ? [usual, ...found] : found)].slice(0, limit);
 }
 export const ownFood = (name: string): FoundFood => own.find((f) => f.name === name)!;

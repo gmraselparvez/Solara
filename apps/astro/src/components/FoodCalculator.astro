@@ -575,7 +575,13 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     }
   }
   function openList() {
+    // Only while typing: an empty or already chosen food shows no list
     const query = picked ? "" : search.value.trim();
+    if (!query) {
+      closeList();
+      if (!picked) hint.textContent = "";
+      return;
+    }
     found = findFoods(query);
     options = found.map((food, i) => {
       const li = document.createElement("li");
@@ -597,7 +603,7 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     search.setAttribute("aria-expanded", String(any));
     if (!any) hint.textContent = "We don't have this one. Type its calories.";
     else if (!picked) hint.textContent = "";
-    setActive(query ? 0 : -1);
+    setActive(0);
   }
   function closeList() {
     list.hidden = true;
@@ -633,12 +639,8 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     loadFoods().then(() => {
       if (document.activeElement === search && !picked) openList();
     });
-  search.addEventListener("focus", () => {
-    openList();
-    void loadAndRefresh();
-  });
+  search.addEventListener("focus", () => void loadFoods());
   search.addEventListener("input", () => void loadAndRefresh(), { once: true });
-  search.addEventListener("click", openList);
   search.addEventListener("input", () => {
     // The filled-in calories belonged to the food chosen before
     if (picked) per100.value = "";
