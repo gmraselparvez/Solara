@@ -378,7 +378,12 @@ const fmt = (n: number) => n.toLocaleString("en-US");
       grid-template-columns: 1fr;
     }
     .sf-credits {
-      justify-content: space-between;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    .sf-love {
+      margin-left: 0 !important;
     }
   }
 </style>
