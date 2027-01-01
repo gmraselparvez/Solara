@@ -124,7 +124,7 @@ const fmt = (n: number) => n.toLocaleString("en-US");
   .sf-wrap {
     position: relative;
     z-index: 1;
-    width: min(100% - 2.5rem, 1240px);
+    width: min(100% - 2 * var(--gutter), var(--container-max));
     margin-inline: auto;
   }
   .sf p,
@@ -207,8 +207,8 @@ const fmt = (n: number) => n.toLocaleString("en-US");
     padding-block: clamp(2.5rem, 5vw, 3.75rem);
   }
   .sf-brand img {
-    height: 34px;
-    width: auto;
+    width: min(100%, 210px);
+    height: auto;
     filter: brightness(0) invert(1);
   }
   .sf-brand p {
@@ -374,9 +374,6 @@ const fmt = (n: number) => n.toLocaleString("en-US");
     }
   }
   @media (max-width: 600px) {
-    .sf-wrap {
-      width: min(100% - 1.5rem, 1240px);
-    }
     .sf-grid {
       grid-template-columns: 1fr;
     }

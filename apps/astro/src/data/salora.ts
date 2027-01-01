@@ -281,9 +281,9 @@ export const KITCHEN_PILLARS = [
 ] as const;
 
 export const KITCHEN_BULLETS = [
-  "Lunch and dinner never use the same protein on the same day.",
-  "One prawn dish and one dory fish dish featured every single week.",
-  "Paneer and tofu dishes are blended with egg white or soya so Cut still hits 40 g+ protein.",
+  { title: "Two proteins a day", body: "Lunch and dinner are never the same." },
+  { title: "Fish and prawns weekly", body: "One dory dish and one prawn dish every week." },
+  { title: "Veg with real protein", body: "Paneer and tofu dishes give 40 g+ in the Cut size." },
 ] as const;
 
 export const COMPARE_ROWS = [
