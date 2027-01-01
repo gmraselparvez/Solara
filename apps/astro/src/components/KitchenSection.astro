@@ -17,78 +17,46 @@ const bowlSize = (kcal: number) => `${Math.round(Math.sqrt(kcal / MAX_KCAL) * 10
 
 <section id="kitchen" class="section">
   <div class="container">
-    <div class="intro">
-      <div class="intro-copy">
-        <span class="eyebrow">How we cook</span>
+    <div class="prep">
+      <div class="prep-copy">
+        <p class="eyebrow">How we cook</p>
         <h2 class="section-title">We cook once, then weigh your portion</h2>
-        <p class="lead">
-          Each day&apos;s lunch and dinner are cooked fresh from whole ingredients, then weighed out box by box to Lean,
-          Cut, Balance or Build.
-        </p>
-        <ul class="rules">
-          {
-            KITCHEN_PILLARS.map((p) => (
-              <li>
-                <h3>{p.title}</h3>
-                <p>{p.body}</p>
-              </li>
-            ))
-          }
-        </ul>
+        <p>Lunch and dinner are cooked fresh each day in our Dhaka kitchen, then weighed box by box to your option.</p>
+        <p class="prep-price tabular"><strong>From Tk 760 a day</strong> on 21 days, delivery included. Or try 3 days from Tk&nbsp;2,520.</p>
+        <a class="btn btn--lg prep-cta" href="/calculator">Find my option</a>
+        <a class="prep-ig" href={SITE.instagram} target="_blank" rel="noopener noreferrer">More on Instagram @eat_salora</a>
       </div>
-
-      <div class="film">
-        <video id="kitchen-video" poster="/media/kitchen-loop-poster.jpg" muted loop playsinline preload="none" aria-label="Vegetables being chopped in the SALORA kitchen">
-          <source src="/media/kitchen-loop.mp4" type="video/mp4" />
-        </video>
-        <button id="kitchen-video-btn" type="button" class="film-btn">
-          <svg class="icon-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg>
-          <svg class="icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
-          <span id="kitchen-video-label">Watch our prep</span>
-        </button>
-      </div>
+      <ul class="reels">
+        {PREP_REELS.map((r) => (
+          <li>
+            <div class="reel">
+              {r.video ? (
+                <>
+                  <video class="js-reel" src={r.video} poster={r.poster} muted loop playsinline preload="none" aria-label={r.title}></video>
+                  <button class="js-reel-btn" type="button" aria-label={`Play ${r.title}`} data-title={r.title}>
+                    <svg class="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg>
+                    <svg class="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span class="reel-fallback" aria-hidden="true">
+                    <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z" /></svg>
+                    Watch on Instagram
+                  </span>
+                  <iframe src={`${r.url}embed/`} title={r.title} loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+                  <a class="reel-link" href={r.url} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${r.title} on Instagram`}></a>
+                </>
+              )}
+            </div>
+            <p>{r.title}</p>
+          </li>
+        ))}
+      </ul>
+      <ul class="rules">
+        {KITCHEN_PILLARS.map((p) => <li>{p.title}</li>)}
+      </ul>
     </div>
-
-    {
-      PREP_REELS.length > 0 && (
-        <div class="prep">
-          <div class="prep-copy">
-            <h3 class="variety-title">How we prep</h3>
-            <p>Cooked and weighed in our Dhaka kitchen, then delivered to you for lunch and dinner.</p>
-            <p class="prep-price tabular"><strong>From Tk 760 a day</strong> on 21 days, delivery included. Or try 3 days from Tk 2,520.</p>
-            <a class="btn btn--lg prep-cta" href="/calculator">Find my option</a>
-            <a class="prep-ig" href={SITE.instagram} target="_blank" rel="noopener noreferrer">More on Instagram @eat_salora</a>
-          </div>
-          <ul class="reels">
-            {PREP_REELS.map((r) => (
-              <li>
-                <div class="reel">
-                  {r.video ? (
-                    <>
-                      <video class="js-reel" src={r.video} poster={r.poster} muted loop playsinline preload="none" aria-label={r.title}></video>
-                      <button class="js-reel-btn" type="button" aria-label={`Play ${r.title}`} data-title={r.title}>
-                        <svg class="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg>
-                        <svg class="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <span class="reel-fallback" aria-hidden="true">
-                        <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z" /></svg>
-                        Watch on Instagram
-                      </span>
-                      <iframe src={`${r.url}embed/`} title={r.title} loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
-                      <a class="reel-link" href={r.url} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${r.title} on Instagram`}></a>
-                    </>
-                  )}
-                </div>
-                <p>{r.title}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )
-    }
 
     {
       first && (
@@ -153,85 +121,16 @@ const bowlSize = (kcal: number) => `${Math.round(Math.sqrt(kcal / MAX_KCAL) * 10
     outline-offset: 2px;
   }
 
-  .intro {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(2rem, 5vw, 4.5rem);
+  #kitchen {
+    padding-top: 0;
   }
-  .intro .section-title {
-    margin-top: 0.45rem;
-    text-wrap: balance;
-  }
-  .intro .lead {
-    margin-top: 0.85rem;
-    max-width: 56ch;
-  }
-  .rules {
-    margin-top: 2.25rem;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 2.5rem;
-  }
-  .rules li {
-    padding: 1.25rem 0 1.4rem;
-    border-top: 1px solid var(--line);
-  }
-  .rules h3 {
-    font-size: 1.05rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-  }
-  .rules p {
-    margin-top: 0.3rem;
-    font-size: 0.92rem;
-    color: var(--muted);
-  }
-
-  .film {
-    position: relative;
-    min-height: 100%;
-    border-radius: 24px;
-    overflow: hidden;
-    background: var(--brand-dark);
-  }
-  .film video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .film-btn {
-    position: absolute;
-    left: 1rem;
-    bottom: 1rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 46px;
-    padding: 0.6rem 1.15rem;
-    border: 0;
-    border-radius: var(--r-pill);
-    background: var(--white);
-    color: var(--brand);
-    font-size: 0.9rem;
-    font-weight: 700;
-  }
-  .film-btn:hover {
-    background: var(--brand-tint);
-  }
-  .icon-pause,
-  .film-btn.is-playing .icon-play {
+  .icon-pause {
     display: none;
-  }
-  .film-btn.is-playing .icon-pause {
-    display: block;
   }
 
   /* Full-width dark band: the colour runs past the container to both screen edges */
   .prep {
-    margin-top: clamp(3rem, 6vw, 4.5rem);
-    padding-block: clamp(3rem, 6vw, 5rem);
+    padding-block: var(--section-pad);
     background: var(--brand-dark);
     box-shadow: 0 0 0 100vmax var(--brand-dark);
     clip-path: inset(0 -100vmax);
@@ -241,10 +140,14 @@ const bowlSize = (kcal: number) => `${Math.round(Math.sqrt(kcal / MAX_KCAL) * 10
     align-items: center;
     gap: 2rem clamp(1.5rem, 4vw, 3.5rem);
   }
-  .prep-copy h3 {
-    font-size: clamp(2rem, 3.6vw, 3rem);
-    line-height: 1.1;
+  .prep-copy h2 {
+    margin-top: 0.45rem;
+    text-wrap: balance;
     color: var(--white);
+  }
+  .prep-copy .eyebrow {
+    margin: 0;
+    color: #c9f0d8;
   }
   .prep-copy p {
     margin-top: 0.9rem;
@@ -277,6 +180,17 @@ const bowlSize = (kcal: number) => `${Math.round(Math.sqrt(kcal / MAX_KCAL) * 10
     text-decoration: underline;
     text-underline-offset: 3px;
     color: rgb(255 255 255 / 0.82);
+  }
+  .rules {
+    grid-column: 1 / -1;
+    margin-top: 1rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid rgb(255 255 255 / 0.2);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem 2rem;
+    font-weight: 700;
+    line-height: 1.35;
   }
   .reels {
     display: grid;
@@ -356,6 +270,10 @@ const bowlSize = (kcal: number) => `${Math.round(Math.sqrt(kcal / MAX_KCAL) * 10
   @media (max-width: 860px) {
     .prep {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .rules {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem 1.25rem;
     }
     .reels {
       display: flex;
@@ -486,22 +404,11 @@ const bowlSize = (kcal: number) => `${Math.round(Math.sqrt(kcal / MAX_KCAL) * 10
   }
 
   @media (max-width: 900px) {
-    .intro,
     .variety {
       grid-template-columns: minmax(0, 1fr);
     }
-    .film {
-      min-height: 0;
-      aspect-ratio: 5 / 4;
-    }
   }
   @media (max-width: 640px) {
-    .rules {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .rules li {
-      padding: 0.9rem 0 1rem;
-    }
     .bowls {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1.75rem 1rem;
@@ -533,22 +440,6 @@ const bowlSize = (kcal: number) => `${Math.round(Math.sqrt(kcal / MAX_KCAL) * 10
       });
     }),
   );
-
-  const video = document.getElementById("kitchen-video") as HTMLVideoElement | null;
-  const videoBtn = document.getElementById("kitchen-video-btn");
-  const videoLabel = document.getElementById("kitchen-video-label");
-  if (video && videoBtn && videoLabel) {
-    const sync = () => {
-      videoBtn.classList.toggle("is-playing", !video.paused);
-      videoLabel.textContent = video.paused ? "Watch our prep" : "Pause";
-    };
-    video.addEventListener("play", sync);
-    video.addEventListener("pause", sync);
-    videoBtn.addEventListener("click", () => {
-      if (video.paused) void video.play().catch(() => {});
-      else video.pause();
-    });
-  }
 
   // Reels play while they are on screen, unless the visitor paused them or prefers less motion
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

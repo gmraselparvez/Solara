@@ -14,8 +14,8 @@ const fmt = (n: number) => n.toLocaleString("en-US");
         <span class="eyebrow">Four options, one menu</span>
         <h2 class="section-title">Same dish. Your portion.</h2>
         <p class="lead">
-          Everyone eats the same chef-made dish each day. We weigh the rice, pasta or potato and the protein box by box
-          to fit your calorie target.
+          Everyone eats the same chef-made dish each day. We weigh <span class="wide">the rice, pasta or potato and the
+          protein box by box</span><span class="narrow">it</span> to fit your calorie target.
         </p>
       </div>
       <div class="lengths" role="group" aria-label="Plan length" id="opt-days" data-prices={priceData}>
@@ -44,7 +44,7 @@ const fmt = (n: number) => n.toLocaleString("en-US");
               </div>
               <div class="price tabular">
                 <p><strong class="js-perday">Tk {fmt(p21.perDay)}</strong> / day</p>
-                <small class="js-total">Tk {fmt(p21.total)} for 21 days</small>
+                <small><span class="js-total">Tk {fmt(p21.total)}</span><span class="wide js-days"> for 21 days</span><span class="narrow"> total</span></small>
               </div>
               <a class="btn btn--secondary js-opt-link" href={`/plans?option=${o.slug}&days=21`}>Choose {o.name}</a>
             </li>
@@ -222,6 +222,10 @@ const fmt = (n: number) => n.toLocaleString("en-US");
     text-underline-offset: 3px;
   }
 
+  .narrow {
+    display: none;
+  }
+
   /* Smaller screens: blocks lie down, so width shows the size */
   @media (max-width: 900px) {
     .options {
@@ -278,7 +282,80 @@ const fmt = (n: number) => n.toLocaleString("en-US");
       margin-top: 0;
     }
   }
+  /* Phones: one short row per option, the whole row opens that plan */
   @media (max-width: 640px) {
+    .wide,
+    .option dl {
+      display: none;
+    }
+    .narrow {
+      display: inline;
+    }
+    .options {
+      margin-top: 1.25rem;
+    }
+    .option,
+    .option:first-child {
+      position: relative;
+      grid-template-columns: 76px minmax(0, 1fr) auto 10px;
+      align-items: center;
+      gap: 0.8rem;
+      padding-block: 0.9rem;
+      border-top: 1px solid var(--line);
+    }
+    .option:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+    .option::after {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border: solid var(--brand);
+      border-width: 2px 2px 0 0;
+      transform: rotate(45deg);
+    }
+    .option:active {
+      background: var(--brand-tint);
+    }
+    .option:focus-within:has(:focus-visible) {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+    .stack {
+      grid-column: auto;
+    }
+    .block {
+      display: block;
+      width: 100%;
+      padding: 0.6rem 0.25rem 0.5rem;
+      font-size: 0.75rem;
+      text-align: center;
+    }
+    .block strong {
+      font-size: 1.6rem;
+    }
+    h3 {
+      font-size: 1.25rem;
+    }
+    .goal {
+      font-size: 0.875rem;
+      line-height: 1.35;
+    }
+    .price {
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+    .price strong {
+      font-size: 1.2rem;
+    }
+    .price small {
+      font-size: 0.8rem;
+    }
+    .option .btn {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+    }
     .lengths {
       width: 100%;
     }
@@ -302,7 +379,8 @@ const fmt = (n: number) => n.toLocaleString("en-US");
           const p = prices[col.dataset.slug ?? ""]?.find((x) => x.days === days);
           if (!p) return;
           col.querySelector(".js-perday")!.textContent = `Tk ${fmt(p.perDay)}`;
-          col.querySelector(".js-total")!.textContent = `Tk ${fmt(p.total)} for ${days} days`;
+          col.querySelector(".js-total")!.textContent = `Tk ${fmt(p.total)}`;
+          col.querySelector(".js-days")!.textContent = ` for ${days} days`;
           col.querySelector<HTMLAnchorElement>(".js-opt-link")!.href = `/plans?option=${col.dataset.slug}&days=${days}`;
         });
       }),
