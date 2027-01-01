@@ -18,7 +18,7 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
       </p>
       <h1 class="display-title" style="margin-top: 0.9rem;">Choose <em>your plan</em></h1>
       <p class="lead" style="margin-top: 0.85rem; max-width: 62ch;">
-        Pick your calorie option, then 3, 7 or 21 days. The longer the plan, the less each day costs. Delivery is
+        Choose 3, 7 or 21 days. The longer the plan, the less each day costs. Delivery is
         included and plans never auto-renew.
       </p>
     </div>
@@ -26,9 +26,13 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
 
   <section class="section">
     <div class="container two-col-app">
-      <div class="panel-card form-grid">
-        <div>
-          <span class="field-label">1. Calorie option (lunch + dinner daily)</span>
+      <div id="plan-form" class="panel-card form-grid steps">
+        <div class="chosen">
+          <p><span>Your option</span><strong id="chosen-name">Lean</strong><span id="chosen-info" class="tabular">450 kcal · 36 g protein / meal</span></p>
+          <button id="chosen-change" type="button">Change</button>
+        </div>
+        <div class="ask-option">
+          <span class="field-label step-label">Calorie option (lunch + dinner daily)</span>
           <div class="choice-grid" role="group" aria-label="Calorie option">
             {
               CALORIE_OPTIONS.map((opt, idx) => (
@@ -46,10 +50,11 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
               ))
             }
           </div>
+          <p class="not-sure">Not sure? <a href="/calculator">Find your option in 1 min</a></p>
         </div>
 
         <div>
-          <span class="field-label">2. Plan duration</span>
+          <span class="field-label step-label">Plan duration</span>
           <div class="choice-grid choice-grid--3" role="group" aria-label="Plan duration">
             <button type="button" class="choice-btn js-plan-days" data-days="3" aria-pressed="false">
               <span style="display: block;">3-day starter</span>
@@ -67,7 +72,7 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
         </div>
 
         <div>
-          <span class="field-label">3. Rice option</span>
+          <span class="field-label step-label">Rice option</span>
           <div class="choice-grid" role="group" aria-label="Rice choice">
             <button type="button" class="choice-btn js-plan-rice" data-rice="brown" aria-pressed="true">
               <span style="display: block;">Brown rice</span>
@@ -81,7 +86,7 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
         </div>
 
         <div>
-          <span class="field-label">4. Payment preference</span>
+          <span class="field-label step-label">Payment preference</span>
           <div class="choice-grid" role="group" aria-label="Payment preference">
             <button type="button" class="choice-btn js-plan-pay" data-pay="full" aria-pressed="true">
               <span style="display: block;">Pay full plan via bKash</span>
@@ -95,16 +100,20 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
         </div>
 
         <div>
-          <label class="field-label" for="plan-area">5. Dhaka delivery area</label>
+          <label class="field-label step-label" for="plan-area">Dhaka delivery area</label>
           <select id="plan-area" class="select-box">
             {DELIVERY_AREAS.map((area) => <option value={area.name}>{area.name} ({area.route})</option>)}
           </select>
         </div>
       </div>
 
+      <script is:inline>
+        if (/[?&]option=(lean|cut|balance|build)\b/.test(location.search)) document.getElementById("plan-form").classList.add("has-option");
+      </script>
+
       <aside
         id="plan-summary-panel"
-        class="sum"
+        class="sum-panel"
         data-options={serializedOptions}
         data-basmati={String(SITE.basmatiPerDay)}
         aria-live="polite"
@@ -113,7 +122,7 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
         <div class="sum-head">
           <p class="sum-label">Your plan</p>
           <h2 id="sum-title">Lean · 21-day</h2>
-          <p id="sum-sub" class="sum-sub">450 kcal · 36 g protein per meal · 42 meals total</p>
+          <p id="sum-sub" class="sum-sub">450 kcal · 36 g protein per meal · 42 meals</p>
         </div>
 
         <dl class="sum-lines">
@@ -146,110 +155,52 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
 </BaseLayout>
 
 <style>
-  /* Order summary: same height as the form beside it, price and button at the bottom */
-  .sum {
-    position: relative;
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    padding: clamp(1.5rem, 2.6vw, 2.25rem);
-    border-radius: var(--r-lg);
-    background: var(--brand);
-    color: var(--white);
-  }
-  .sum-bowl {
-    position: absolute;
-    top: -70px;
-    right: -80px;
-    width: 250px;
-    height: auto;
-    filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.3));
-  }
-  .sum-head {
-    position: relative;
-    padding-right: 130px;
-  }
-  .sum-label {
-    font-weight: 600;
-    color: #a7f3d0;
-  }
-  .sum h2 {
-    margin-top: 0.35rem;
-    font-size: clamp(2rem, 3.2vw, 2.75rem);
-    font-weight: 700;
-    line-height: 1.02;
-    letter-spacing: -0.04em;
-  }
-  .sum-sub {
-    margin-top: 0.6rem;
-    font-size: 0.95rem;
-    line-height: 1.5;
-    color: rgb(255 255 255 / 0.82);
-  }
-  .sum-lines {
-    margin-block: auto;
-    padding-block: 1.75rem;
-  }
-  .sum-lines div {
-    display: flex;
+  .chosen {
+    display: none;
+    align-items: center;
     justify-content: space-between;
-    gap: 1.5rem;
-    padding-block: 0.8rem;
-    border-bottom: 1px solid rgb(255 255 255 / 0.16);
+    gap: 1rem;
+    padding: 1rem 1.15rem;
+    border-radius: var(--r-md);
+    background: var(--brand-tint);
   }
-  .sum-lines dt {
-    color: rgb(255 255 255 / 0.75);
+  .chosen p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.1rem 0.6rem;
+    font-size: 0.9rem;
+    color: var(--muted);
   }
-  .sum-lines dd {
+  .chosen strong {
+    font-size: 1.15rem;
+    color: var(--brand);
+  }
+  .chosen button {
+    min-height: 44px;
+    padding: 0 0.25rem;
+    border: 0;
+    background: none;
     font-weight: 700;
-    text-align: right;
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
   }
-  .sum-cod {
-    margin-bottom: 1.5rem;
-    font-size: 0.95rem;
-    line-height: 1.5;
-    color: #a7f3d0;
+  .has-option .chosen {
+    display: flex;
   }
-  .sum-total {
-    font-size: clamp(2.6rem, 4.2vw, 3.5rem);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.045em;
+  .has-option .ask-option {
+    display: none;
   }
-  .sum .btn {
-    width: 100%;
-    margin-top: 1.35rem;
-  }
-  .sum-next {
-    margin-top: 0.9rem;
+  .not-sure {
+    margin-top: 0.75rem;
     font-size: 0.92rem;
-    text-align: center;
-    color: rgb(255 255 255 / 0.85);
+    color: var(--muted);
   }
-  .sum-text {
-    margin: 0.9rem 0 0;
-    padding: 1rem;
-    border-radius: var(--r-sm);
-    background: rgb(0 0 0 / 0.18);
-    font: inherit;
-    font-size: 0.88rem;
-    white-space: pre-wrap;
-    user-select: all;
-  }
-  @media (max-width: 480px) {
-    .sum-bowl {
-      top: -56px;
-      right: -66px;
-      width: 150px;
-    }
-    .sum-head {
-      padding-right: 80px;
-    }
-    .sum h2 {
-      font-size: 1.75rem;
-      white-space: nowrap;
-    }
+  .not-sure a {
+    font-weight: 700;
+    color: var(--brand);
   }
 </style>
 
@@ -292,6 +243,14 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
     const sendNote = document.getElementById("send-note")!;
     const sendText = document.getElementById("send-text")!;
 
+    const form = document.getElementById("plan-form")!;
+    const chosenName = document.getElementById("chosen-name")!;
+    const chosenInfo = document.getElementById("chosen-info")!;
+    document.getElementById("chosen-change")!.addEventListener("click", () => {
+      form.classList.remove("has-option");
+      form.querySelector<HTMLElement>('.js-plan-option[aria-pressed="true"]')?.focus();
+    });
+
     let latestText = "";
 
     function renderPlan() {
@@ -310,8 +269,10 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
       const cashDue = total - advance;
       const area = areaSelect.value;
 
+      chosenName.textContent = opt.name;
+      chosenInfo.textContent = `${opt.kcalPerMeal} kcal · ${opt.proteinG} g protein / meal`;
       titleEl.textContent = `${opt.name} · ${priceRow.label}`;
-      subEl.textContent = `${opt.kcalPerMeal} kcal · ${opt.proteinG} g protein per meal · ${priceRow.days * 2} meals total`;
+      subEl.textContent = `${opt.kcalPerMeal} kcal · ${opt.proteinG} g protein per meal · ${priceRow.days * 2} meals`;
       totalEl.textContent = total.toLocaleString("en-US");
       perDayEl.textContent = perDay.toLocaleString("en-US");
       perMealEl.textContent = perMeal.toLocaleString("en-US");
@@ -352,6 +313,7 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
         if (!isOption(slug) || e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
         activeOpt = slug;
+        form.classList.add("has-option");
         history.replaceState(null, "", url.pathname + url.search);
         renderPlan();
         a.blur();

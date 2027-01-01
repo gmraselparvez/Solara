@@ -19,8 +19,7 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
       </p>
       <h1 class="display-title" style="margin-top: 0.9rem;">Find <em>your option</em></h1>
       <p class="lead" style="margin-top: 0.85rem; max-width: 62ch;">
-        Answer six quick questions. We estimate what you burn in a day using Mifflin-St Jeor and pick the option
-        whose two SALORA meals cover 65% of your target.
+        Answer six quick questions and we match you to the right meal size. Then pick how many days you want.
       </p>
     </div>
   </section>
@@ -29,7 +28,7 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
     <div class="container two-col-app">
       <form id="calc-form" class="panel-card form-grid" novalidate>
         <div>
-          <span class="field-label">1. Biological sex (for Mifflin-St Jeor formula)</span>
+          <span class="field-label">1. Sex</span>
           <div class="choice-grid" role="group" aria-label="Sex">
             <button type="button" class="choice-btn js-sex-btn" data-sex="female" aria-pressed="true">Female</button>
             <button type="button" class="choice-btn js-sex-btn" data-sex="male" aria-pressed="false">Male</button>
@@ -39,15 +38,15 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
         <div class="form-row-3">
           <div>
             <label class="field-label" for="calc-age">2. Age (years)</label>
-            <input id="calc-age" class="input-box tabular" type="number" min="14" max="90" value="28" />
+            <input id="calc-age" class="input-box tabular" type="number" step="any" inputmode="decimal" min="14" max="90" value="28" />
           </div>
           <div>
             <label class="field-label" for="calc-height">3. Height (cm)</label>
-            <input id="calc-height" class="input-box tabular" type="number" min="120" max="230" value="165" />
+            <input id="calc-height" class="input-box tabular" type="number" step="any" inputmode="decimal" min="120" max="230" value="165" />
           </div>
           <div>
             <label class="field-label" for="calc-weight">4. Weight (kg)</label>
-            <input id="calc-weight" class="input-box tabular" type="number" min="35" max="220" value="65" />
+            <input id="calc-weight" class="input-box tabular" type="number" step="any" inputmode="decimal" min="35" max="220" value="65" />
           </div>
         </div>
 
@@ -94,84 +93,50 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
 
       <aside
         id="calc-result-panel"
-        class="panel-card panel-card--sticky"
+        class="sum-panel"
         data-config={serializedConfig}
         data-options={serializedOptions}
         aria-live="polite"
       >
-        <p class="eyebrow" style="color: #e6d1a8;">Your recommended option</p>
-        <h2 id="res-option-name" class="section-title" style="margin-top: 0.35rem; color: var(--color-cream);">
-          Lean
-        </h2>
-        <p id="res-option-tagline" style="margin-top: 0.25rem; color: rgb(251 239 225 / 0.85); font-size: 0.95rem;">
-          Lose weight on smaller portions
-        </p>
-
-        <div style="margin-top: 1.5rem;">
-          <div style="display: flex; justify-content: space-between; font-size: 0.84rem; color: rgb(251 239 225 / 0.88);">
-            <span>SALORA Lunch + Dinner (65%)</span>
-            <span id="res-meals-kcal" class="tabular" style="font-weight: 600;">960 kcal</span>
-          </div>
-          <div class="macro-bar" aria-hidden="true">
-            <div class="macro-bar-fill" style="width: 65%;"></div>
-          </div>
-          <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: rgb(251 239 225 / 0.72); margin-top: 0.35rem;">
-            <span id="res-per-meal" class="tabular">~480 kcal / meal</span>
-            <span id="res-remainder" class="tabular">Breakfast &amp; snacks: ~517 kcal</span>
-          </div>
+        <img class="sum-bowl" src="/media/salora-open-bowl.webp" alt="" width="1000" height="998" />
+        <div class="sum-head">
+          <p class="sum-label">Your best match</p>
+          <h2 id="res-option-name">Lean</h2>
+          <p id="res-match-macros" class="sum-sub tabular">450 kcal · 36 g protein per meal</p>
         </div>
 
-        <div style="margin-top: 1.35rem;">
-          <div class="summary-line">
-            <span>Resting burn (BMR)</span>
-            <strong id="res-resting" class="tabular">1,390 kcal</strong>
-          </div>
-          <div class="summary-line">
-            <span>Daily burn (TDEE)</span>
-            <strong id="res-burn" class="tabular">1,911 kcal</strong>
-          </div>
-          <div class="summary-line">
-            <span>Daily goal target</span>
-            <strong id="res-target" class="tabular">1,529 kcal</strong>
-          </div>
-          <div class="summary-line" style="border-bottom: 0;">
-            <span>Matched option</span>
-            <strong id="res-match-macros" class="tabular">450 kcal · 36 g protein / meal</strong>
-          </div>
+        <dl id="res-lines" class="sum-lines tabular">
+          <div><dt>Your daily target</dt><dd id="res-target">1,529 kcal</dd></div>
+          <div><dt>SALORA lunch + dinner</dt><dd id="res-meals">900 kcal</dd></div>
+          <div><dt>Left for breakfast, snacks</dt><dd id="res-remainder">629 kcal</dd></div>
+        </dl>
+
+        <div id="res-floor-note" class="sum-cod" hidden>
+          We never recommend below 1,200 kcal a day for women or 1,500 for men.
+        </div>
+        <div id="res-extra-note" class="sum-cod" hidden>
+          You need more than 950 kcal per meal. Consider an extra protein portion when you confirm your order.
+        </div>
+        <div id="res-referral-note" class="sum-cod" hidden>
+          This calculator is for healthy adults aged 18 to 64. If you are pregnant, breastfeeding, under 18 or have a
+          medical condition, ask your doctor for a daily calorie target first.
         </div>
 
-        <div id="res-floor-note" class="alert-box" hidden>
-          Safety floor applied: we never recommend below 1,200 kcal/day (women) or 1,500 kcal/day (men).
+        <div id="res-foot" class="sum-foot">
+          <p class="sum-total tabular">Tk <span id="res-price">760</span></p>
+          <p class="sum-sub">a day on 21 days, delivery included</p>
+          <a id="res-plan-cta" class="btn btn--light btn--lg" href="/plans?option=lean">Continue with Lean</a>
+          <p class="sum-next"><a id="res-menu-cta" href="/?option=lean#menu">See the Lean menu</a></p>
+          <details class="how">
+            <summary>How we calculate this</summary>
+            <p>
+              At rest you burn about <span id="res-resting" class="tabular">1,390 kcal</span> a day (Mifflin-St Jeor
+              formula), and <span id="res-burn" class="tabular">1,911 kcal</span> with your activity. To lose fat we take
+              off 20%, to build muscle we add 10%. Lunch and dinner should cover about 65% of that, so we pick the
+              closest option.
+            </p>
+          </details>
         </div>
-        <div id="res-extra-note" class="alert-box" hidden>
-          Your per-meal target exceeds 950 kcal — consider adding an extra protein portion when confirming your order.
-        </div>
-        <div id="res-referral-note" class="alert-box" hidden>
-          This calculator is designed for healthy adults aged 18–64. For pregnancy, breastfeeding, medical conditions
-          or under-18s, please ask your doctor for a daily calorie target first.
-        </div>
-
-        <div style="margin-top: 1.5rem; display: grid; gap: 0.75rem;">
-          <a id="res-plan-cta" class="btn btn--light btn--lg" style="width: 100%;" href="/plans?option=lean">
-            Choose a plan for Lean
-          </a>
-          <a id="res-menu-cta" class="btn btn--ghost-light" style="width: 100%;" href="/?option=lean#menu">
-            Preview Lean calories on menu
-          </a>
-        </div>
-
-        <details style="margin-top: 1.35rem; font-size: 0.82rem; color: rgb(251 239 225 / 0.78);">
-          <summary style="cursor: pointer; font-weight: 600;">How we compute this</summary>
-          <p style="margin-top: 0.5rem; line-height: 1.55;">
-            1. Resting burn (Mifflin-St Jeor): men 10 × kg + 6.25 × cm − 5 × age + 5; women − 161.
-            <br />
-            2. Multiplied by your activity factor = daily burn.
-            <br />
-            3. Adjusted for goal (−20% lose, 0% steady, +10% build) with 1,200 / 1,500 kcal safety floor.
-            <br />
-            4. SALORA&apos;s two meals cover 65% of your day, matched to the nearest option.
-          </p>
-        </details>
       </aside>
     </div>
   </section>
@@ -190,6 +155,21 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
   }
   .consult p {
     flex: 1 1 15rem;
+  }
+  .how {
+    margin-top: 1rem;
+    font-size: 0.88rem;
+    color: rgb(255 255 255 / 0.82);
+  }
+  .how summary {
+    width: fit-content;
+    margin-inline: auto;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .how p {
+    margin-top: 0.5rem;
+    line-height: 1.55;
   }
 </style>
 
@@ -215,10 +195,11 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
     const goalBtns = document.querySelectorAll<HTMLButtonElement>(".js-goal-btn");
 
     const nameEl = document.getElementById("res-option-name")!;
-    const taglineEl = document.getElementById("res-option-tagline")!;
-    const mealsKcalEl = document.getElementById("res-meals-kcal")!;
-    const perMealEl = document.getElementById("res-per-meal")!;
+    const mealsEl = document.getElementById("res-meals")!;
     const remainderEl = document.getElementById("res-remainder")!;
+    const priceEl = document.getElementById("res-price")!;
+    const linesEl = document.getElementById("res-lines")!;
+    const footEl = document.getElementById("res-foot")!;
     const restingEl = document.getElementById("res-resting")!;
     const burnEl = document.getElementById("res-burn")!;
     const targetEl = document.getElementById("res-target")!;
@@ -231,9 +212,20 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
     const menuCtaEl = document.getElementById("res-menu-cta") as HTMLAnchorElement;
 
     function updateCalc() {
-      const age = Math.min(90, Math.max(12, Number(ageEl.value) || 28));
-      const heightCm = Math.min(230, Math.max(120, Number(heightEl.value) || 165));
-      const weightKg = Math.min(220, Math.max(35, Number(weightEl.value) || 65));
+      // Never recommend from a number the visitor did not give
+      const fields: [HTMLInputElement, string][] = [[ageEl, "age"], [heightEl, "height"], [weightEl, "weight"]];
+      const missing = fields.find(([el]) => el.value === "" || !el.validity.valid);
+      linesEl.hidden = footEl.hidden = Boolean(missing);
+      if (missing) {
+        nameEl.textContent = "Almost there";
+        matchMacrosEl.textContent = `${missing[0].value === "" ? "Enter" : "Check"} your ${missing[1]} to see your match.`;
+        floorNoteEl.hidden = extraNoteEl.hidden = referralNoteEl.hidden = true;
+        consultEl.hidden = !medicalEl.checked;
+        return;
+      }
+      const age = Number(ageEl.value);
+      const heightCm = Number(heightEl.value);
+      const weightKg = Number(weightEl.value);
       const activityFactor = Number(activityEl.value) || 1.375;
       const hasMedicalFlag = medicalEl.checked;
 
@@ -245,17 +237,18 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
 
       if (res.option) {
         nameEl.textContent = res.option.name;
-        taglineEl.textContent = res.option.tagline;
-        matchMacrosEl.textContent = `${res.option.kcalPerMeal} kcal · ${res.option.proteinG} g protein / meal`;
+        matchMacrosEl.textContent = `${res.option.kcalPerMeal} kcal · ${res.option.proteinG} g protein per meal`;
+        const meals = res.option.kcalPerMeal * 2;
+        const price = res.option.prices.find((p) => p.days === 21)!;
+        mealsEl.textContent = `${meals.toLocaleString("en-US")} kcal`;
+        remainderEl.textContent = `${Math.max(0, res.targetKcal - meals).toLocaleString("en-US")} kcal`;
+        priceEl.textContent = Math.round(price.total / price.days).toLocaleString("en-US");
         ctaEl.href = `/plans?option=${res.option.slug}`;
-        ctaEl.textContent = `Choose a plan for ${res.option.name}`;
+        ctaEl.textContent = `Continue with ${res.option.name}`;
         menuCtaEl.href = `/?option=${res.option.slug}#menu`;
-        menuCtaEl.textContent = `Preview ${res.option.name} calories on menu`;
+        menuCtaEl.textContent = `See the ${res.option.name} menu`;
       }
 
-      mealsKcalEl.textContent = `${res.mealsKcal.toLocaleString("en-US")} kcal`;
-      perMealEl.textContent = `~${res.perMealKcal.toLocaleString("en-US")} kcal / meal`;
-      remainderEl.textContent = `Breakfast & snacks: ~${res.remainderKcal.toLocaleString("en-US")} kcal`;
       restingEl.textContent = `${res.restingKcal.toLocaleString("en-US")} kcal`;
       burnEl.textContent = `${res.burnKcal.toLocaleString("en-US")} kcal`;
       targetEl.textContent = `${res.targetKcal.toLocaleString("en-US")} kcal`;

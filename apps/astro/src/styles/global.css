@@ -558,3 +558,128 @@ ol {
   }
 }
 
+
+/* Result panel on the calculator and plans pages: same height as the form beside it */
+.sum-panel {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: clamp(1.5rem, 2.6vw, 2.25rem);
+  border-radius: var(--r-lg);
+  background: var(--brand);
+  color: var(--white);
+}
+.sum-bowl {
+  position: absolute;
+  top: -70px;
+  right: -80px;
+  width: 250px;
+  height: auto;
+  filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.3));
+}
+.sum-head {
+  position: relative;
+  padding-right: 130px;
+}
+.sum-label {
+  font-weight: 600;
+  color: #a7f3d0;
+}
+.sum-panel h2 {
+  margin-top: 0.35rem;
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+.sum-sub {
+  margin-top: 0.6rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.82);
+}
+.sum-lines[hidden],
+.sum-foot[hidden] {
+  display: none;
+}
+.sum-lines {
+  margin-block: auto;
+  padding-block: 1.75rem;
+}
+.sum-lines div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 0.8rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.16);
+}
+.sum-lines dt {
+  color: rgb(255 255 255 / 0.75);
+}
+.sum-lines dd {
+  font-weight: 700;
+  text-align: right;
+}
+.sum-cod {
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #a7f3d0;
+}
+.sum-total {
+  font-size: clamp(2.6rem, 4.2vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.sum-panel .btn {
+  width: 100%;
+  margin-top: 1.35rem;
+}
+.sum-next {
+  margin-top: 0.9rem;
+  font-size: 0.92rem;
+  text-align: center;
+  color: rgb(255 255 255 / 0.85);
+}
+.sum-text {
+  margin: 0.9rem 0 0;
+  padding: 1rem;
+  border-radius: var(--r-sm);
+  background: rgb(0 0 0 / 0.18);
+  font: inherit;
+  font-size: 0.88rem;
+  white-space: pre-wrap;
+  user-select: all;
+}
+@media (max-width: 480px) {
+  .sum-bowl {
+    top: -56px;
+    right: -66px;
+    width: 150px;
+  }
+  .sum-head {
+    padding-right: 80px;
+  }
+  .sum-panel h2 {
+    font-size: 1.75rem;
+    white-space: nowrap;
+  }
+}
+
+/* Numbered questions: a question that is already answered is not counted */
+.steps {
+  counter-reset: step;
+}
+.steps .step-label::before {
+  counter-increment: step;
+  content: counter(step) ". ";
+}
+
+/* The form and its result panel end at the same height; spare room is shared between the questions */
+.two-col-app > .form-grid {
+  align-self: stretch;
+  align-content: space-between;
+}
