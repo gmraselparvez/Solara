@@ -18,38 +18,20 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
       <form id="food-form" novalidate>
         <div class="field field-food">
           <label for="food-search">Food</label>
-          <input id="food-search" type="text" role="combobox" aria-expanded="false" aria-controls="food-list" aria-autocomplete="list" autocomplete="off" placeholder="Search rice, dal, roti…" />
-          <ul id="food-list" role="listbox" aria-label="Foods" hidden>
-            {
-              FOODS.map((x, i) => (
-                <li
-                  id={`food-${i}`}
-                  role="option"
-                  aria-selected="false"
-                  data-name={x.name}
-                  data-search={`${x.name} ${x.also ?? ""}`.toLowerCase()}
-                  data-group={x.group}
-                  data-per100={x.per100.join(",")}
-                  data-serving={x.serving}
-                >
-                  <span>{x.name}</span>
-                  <small class="tabular">{x.per100[0]} kcal / 100 g</small>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-        <div class="field">
-          <label for="food-per100">Calories per 100 g</label>
-          <input id="food-per100" class="tabular" type="number" inputmode="decimal" min="0" max="900" step="any" />
+          <input id="food-search" type="text" role="combobox" aria-expanded="false" aria-controls="food-list" aria-autocomplete="list" autocomplete="off" placeholder="Type any food, like biryani" />
+          <ul id="food-list" role="listbox" aria-label="Foods" tabindex="-1" hidden></ul>
         </div>
         <div class="field">
           <label for="food-weight">Weight (g)</label>
           <input id="food-weight" class="tabular" type="number" inputmode="decimal" min="1" max="5000" step="any" value="100" />
         </div>
+        <div class="field">
+          <label for="food-per100">Calories per 100 g</label>
+          <input id="food-per100" class="tabular" type="number" inputmode="decimal" min="0" max="900" step="any" placeholder="Fills in itself" />
+        </div>
         <button class="btn btn--light" type="submit">Add</button>
       </form>
-      <p id="food-hint" class="hint" role="status">Not listed? Type its calories yourself.</p>
+      <p id="food-hint" class="hint" role="status">Type a food, then its weight.</p>
 
       <p class="quick-label">Or tap to add one serving</p>
       <div class="quick" role="group" aria-label="Add one serving">
@@ -136,7 +118,7 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
   form {
     margin-top: 1.75rem;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 10.5rem 7rem auto;
+    grid-template-columns: minmax(0, 1fr) 7rem 10.5rem auto;
     align-items: end;
     gap: 0.75rem;
   }
@@ -187,7 +169,7 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     color: var(--ink);
     box-shadow: 0 18px 40px rgb(0 0 0 / 0.35);
   }
-  [role="option"] {
+  [role="listbox"] :global([role="option"]) {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -198,14 +180,21 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     font-weight: 600;
     cursor: pointer;
   }
-  [role="option"] small {
+  @media (min-width: 768px) {
+    [role="listbox"] {
+      right: auto;
+      width: 27rem;
+    }
+  }
+  [role="listbox"] :global([role="option"] small) {
+    flex: none;
     font-size: 0.82rem;
     font-weight: 500;
     color: var(--muted);
     white-space: nowrap;
   }
-  [role="option"]:hover,
-  [role="option"][aria-selected="true"] {
+  [role="listbox"] :global([role="option"]):hover,
+  [role="listbox"] :global([role="option"])[aria-selected="true"] {
     background: var(--brand-tint);
   }
 
@@ -539,6 +528,8 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
 </style>
 
 <script>
+  import { findFoods, loadFoods, ownFood, type FoundFood } from "../lib/food-search";
+
   type Per100 = [number, number, number, number];
   interface Picked { name: string; group: string; per100: Per100; serving: number }
   interface Item extends Picked { grams: number; row: HTMLElement; layer: HTMLElement }
@@ -549,7 +540,8 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
   const list = $("food-list");
   const weight = $<HTMLInputElement>("food-weight");
   const hint = $("food-hint");
-  const options = Array.from(list.querySelectorAll<HTMLElement>("[role=option]"));
+  let options: HTMLElement[] = [];
+  let found: FoundFood[] = [];
   const sizes = JSON.parse(section.dataset.sizes ?? "[]") as [string, number][];
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
@@ -560,22 +552,15 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
   let picked: Picked | null = null;
   let active = -1;
 
-  const readFood = (o: HTMLElement): Picked => ({
-    name: o.dataset.name!,
-    group: o.dataset.group!,
-    per100: o.dataset.per100!.split(",").map(Number) as Per100,
-    serving: Number(o.dataset.serving),
-  });
   const parseWeight = (input: HTMLInputElement) => {
     const n = Number(input.value);
     return Number.isFinite(n) && n > 0 && n <= 5000 ? n : null;
   };
 
   /* ---------- Food search ---------- */
-  const visible = () => options.filter((o) => !o.hidden);
   function setActive(index: number) {
-    const shown = visible();
-    active = shown.length ? (index + shown.length) % shown.length : -1;
+    const shown = options;
+    active = shown.length && index >= 0 ? index % shown.length : shown.length && index < -1 ? shown.length - 1 : -1;
     options.forEach((o) => o.setAttribute("aria-selected", "false"));
     const current = shown[active];
     if (current) {
@@ -590,17 +575,29 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     }
   }
   function openList() {
-    const words = picked ? [] : search.value.toLowerCase().split(/[\s,]+/).filter(Boolean);
-    options.forEach((o) => {
-      const terms = o.dataset.search!.split(/[\s,]+/);
-      o.hidden = !words.every((w) => terms.some((t) => t.startsWith(w)));
+    const query = picked ? "" : search.value.trim();
+    found = findFoods(query);
+    options = found.map((food, i) => {
+      const li = document.createElement("li");
+      li.id = `food-${i}`;
+      li.setAttribute("role", "option");
+      const name = document.createElement("span");
+      name.textContent = food.name;
+      const kcal = document.createElement("small");
+      kcal.className = "tabular";
+      kcal.textContent = `${Math.round(food.per100[0])} kcal / 100 g`;
+      li.append(name, kcal);
+      li.addEventListener("click", () => pick(food));
+      return li;
     });
-    const any = visible().length > 0;
+    list.replaceChildren(...options);
+    list.scrollTop = 0;
+    const any = options.length > 0;
     list.hidden = !any;
     search.setAttribute("aria-expanded", String(any));
-    if (!any) hint.textContent = "Not listed. Type its calories per 100 g.";
+    if (!any) hint.textContent = "We don't have this one. Type its calories.";
     else if (!picked) hint.textContent = "";
-    setActive(words.length ? 0 : -1);
+    setActive(query ? 0 : -1);
   }
   function closeList() {
     list.hidden = true;
@@ -631,7 +628,16 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     }
   }
 
-  search.addEventListener("focus", openList);
+  // The full list arrives a moment later: refresh what is shown
+  const loadAndRefresh = () =>
+    loadFoods().then(() => {
+      if (document.activeElement === search && !picked) openList();
+    });
+  search.addEventListener("focus", () => {
+    openList();
+    void loadAndRefresh();
+  });
+  search.addEventListener("input", () => void loadAndRefresh(), { once: true });
   search.addEventListener("click", openList);
   search.addEventListener("input", () => {
     // The filled-in calories belonged to the food chosen before
@@ -639,28 +645,48 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     picked = null;
     openList();
   });
-  search.addEventListener("blur", closeList);
+  // Moving on without choosing takes the best match, so the calories are always filled in
+  async function settle() {
+    const query = search.value.trim();
+    if (picked || !query || per100.value !== "") return;
+    await loadFoods();
+    if (picked || search.value.trim() !== query || per100.value !== "") return;
+    const best = findFoods(query, 1)[0];
+    if (!best) {
+      hint.textContent = "We don't have this one. Type its calories.";
+      return;
+    }
+    const typedWeight = weight.value;
+    pick(best, false);
+    // Never replace or select a weight the person has already started typing
+    if (typedWeight !== "100") weight.value = typedWeight;
+    else if (document.activeElement === weight) weight.select();
+    preview();
+  }
+  search.addEventListener("blur", () => {
+    closeList();
+    void settle();
+  });
   search.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       if (list.hidden) openList();
-      setActive(e.key === "ArrowDown" ? active + 1 : active < 0 ? -1 : active - 1);
+      setActive(e.key === "ArrowDown" ? active + 1 : active <= 0 ? -2 : active - 1);
     } else if (e.key === "Enter" && !list.hidden && active >= 0) {
       e.preventDefault();
-      pick(readFood(visible()[active]!));
+      pick(found[active]!);
     } else if (e.key === "Escape") {
       closeList();
     }
   });
   // Keep focus in the field while an option is pressed, so blur does not close the list first
   list.addEventListener("mousedown", (e) => e.preventDefault());
-  options.forEach((o) => o.addEventListener("click", () => pick(readFood(o))));
   weight.addEventListener("input", preview);
   per100.addEventListener("input", preview);
 
   section.querySelectorAll<HTMLElement>(".js-quick").forEach((b) =>
     b.addEventListener("click", () => {
-      const food = readFood(options.find((o) => o.dataset.name === b.dataset.name)!);
+      const food = ownFood(b.dataset.name!);
       addItem(food, food.serving);
       added(food, food.serving);
     }),
@@ -774,21 +800,16 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     render();
   }
 
-  $("food-form").addEventListener("submit", (e) => {
+  $("food-form").addEventListener("submit", async (e) => {
     e.preventDefault();
+    await settle();
     const name = search.value.trim();
-    // Typed the full name without choosing it from the list
-    const typed = options.find((o) => o.dataset.name!.toLowerCase() === name.toLowerCase());
-    if (!picked && typed) {
-      picked = readFood(typed);
-      if (per100.value === "") per100.value = String(picked.per100[0]);
-    }
     const kcal = readKcal();
     const grams = parseWeight(weight);
     const problem: [HTMLInputElement, string] | null = !name
       ? [search, "Type a food first."]
       : kcal === null
-        ? [per100, "Type the calories per 100 g, between 0 and 900."]
+        ? [per100, "We don't have this one. Type its calories."]
         : !grams
           ? [weight, "Enter a weight between 1 and 5,000 g."]
           : null;
@@ -802,7 +823,7 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     const food: Picked =
       picked && picked.per100[0] === kcal
         ? picked
-        : { name: name.slice(0, 40), group: "custom", per100: [kcal!, 0, 0, 0], serving: 100 };
+        : { name: name.slice(0, 60), group: "custom", per100: [kcal!, 0, 0, 0], serving: 100 };
     addItem(food, grams!);
     added(food, grams!);
     picked = null;
