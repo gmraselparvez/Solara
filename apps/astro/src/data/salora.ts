@@ -52,6 +52,8 @@ export const SITE = {
     "Chef-made lunch and dinner portioned to your calorie needs. Lean, Cut, Balance and Build meal plans delivered Sunday to Friday in Dhaka.",
   area: "Uttara, Mirpur, Gulshan and Banani, Dhaka",
   instagram: "https://www.instagram.com/eat_salora",
+  /** Opens a direct message to SALORA (app or browser) */
+  instagramInbox: "https://ig.me/m/eat_salora",
   footerAbout:
     "Chef-made lunch and dinner, weighed to your body and your goal. Sunday to Friday, Saturday off.",
   notices: [

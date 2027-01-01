@@ -8,11 +8,12 @@ const quick = ["usda:168878", "usda:171477", "usda:172421", "cnf:7253", "usda:17
 const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal]));
 ---
 
-<section id="food" class="section food" data-sizes={sizes}>
+<section id="food" class="section food is-empty" data-sizes={sizes}>
   <div class="container food-grid">
     <div class="food-copy">
       <h1 class="section-title">Track your calories</h1>
       <p class="lead">Had an extra meal? Record it to track your extra calories other than SALORA meals.</p>
+      <a class="jump" href="#diary">Just tick your SALORA meals <span aria-hidden="true">↓</span></a>
 
       <form id="food-form" novalidate>
         <div class="field field-food">
@@ -46,8 +47,15 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
       </form>
       <p id="food-hint" class="hint" role="status"></p>
 
-      <div class="quick" role="group" aria-label="Common foods">
-        {quick.map((x) => <button type="button" class="js-quick" data-name={x.name}>{x.name.split(",")[0]}</button>)}
+      <div id="food-portions" class="quick portions" role="group" aria-label="Portion size" hidden>
+        <button type="button" data-times="0.5"></button>
+        <button type="button" data-times="1"></button>
+        <button type="button" data-times="2"></button>
+      </div>
+
+      <p class="quick-label">Or tap to add one serving</p>
+      <div class="quick" role="group" aria-label="Add one serving">
+        {quick.map((x) => <button type="button" class="js-quick" data-name={x.name}><span aria-hidden="true">+</span> {x.name.split(",")[0]}</button>)}
       </div>
 
       <details class="custom">
@@ -66,10 +74,15 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
       </details>
     </div>
 
+    <div class="plate">
+      <ul id="food-items" aria-label="Foods in your bowl"></ul>
+      <button id="food-clear" type="button" class="clear" hidden>Empty the bowl</button>
+    </div>
+
     <div class="scale-side">
       <p class="total tabular"><strong id="food-kcal">0</strong> kcal</p>
       <p id="food-compare" class="compare" role="status">Your bowl is empty.</p>
-      <button id="food-save" type="button" class="btn btn--light" hidden>Save to <span id="food-save-day">today</span></button>
+      <button id="food-save" type="button" class="btn btn--light" hidden><span>Save to <span id="food-save-day">today</span></span></button>
       <p id="food-saved" class="hint" role="status"></p>
 
       <div class="scale" aria-hidden="true">
@@ -86,14 +99,10 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
       <p id="macro-note" class="hint" hidden>Protein, carbs and fat leave out foods you added from a label.</p>
     </div>
 
-    <div class="plate">
-      <ul id="food-items" aria-label="Foods in your bowl"></ul>
-      <button id="food-clear" type="button" class="clear" hidden>Empty the bowl</button>
-      <p class="source">
-        Estimates per 100 g from USDA FoodData Central and Health Canada&apos;s Canadian Nutrient File. Home-cooked
-        dishes vary, so add the oil you cook with.
-      </p>
-    </div>
+    <p class="source">
+      Estimates per 100 g from USDA FoodData Central and Health Canada&apos;s Canadian Nutrient File. Home-cooked
+      dishes vary, so add the oil you cook with.
+    </p>
   </div>
 
   <template id="food-item">
@@ -118,7 +127,7 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
   .food-grid {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     gap: 1.5rem clamp(2rem, 6vw, 5.5rem);
   }
   .food-copy {
@@ -128,7 +137,7 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     grid-area: 2 / 1;
   }
   .scale-side {
-    grid-area: 1 / 2 / 3 / 3;
+    grid-area: 1 / 2 / 4 / 3;
     text-align: center;
   }
   .section-title {
@@ -229,6 +238,28 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+  }
+  .jump {
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding-block: 0.4rem;
+    font-weight: 700;
+    color: #a7e4c2;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .quick-label {
+    margin-top: 1.1rem;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+  .quick[hidden] {
+    display: none;
+  }
+  .portions button[aria-pressed="true"] {
+    background: #a7f3d0;
+    border-color: #a7f3d0;
+    color: var(--brand-dark);
   }
   .quick button {
     min-height: 42px;
@@ -335,13 +366,17 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     cursor: pointer;
   }
   .source {
-    margin-top: 1rem;
+    grid-area: 3 / 1;
+    margin-top: 0;
     max-width: 62ch;
     font-size: 0.86rem;
     color: rgb(255 255 255 / 0.7);
   }
 
   /* The scale */
+  #food-save {
+    margin-top: 1rem;
+  }
   .total {
     font-size: 1.25rem;
     font-weight: 700;
@@ -497,8 +532,16 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     }
     .food-copy,
     .plate,
-    .scale-side {
+    .scale-side,
+    .source {
       grid-area: auto;
+    }
+    /* Phones: no empty bowl to scroll past, and the food list sits right under the form */
+    .is-empty .total,
+    .is-empty .compare,
+    .is-empty .scale,
+    .is-empty .macros {
+      display: none;
     }
     .scale {
       margin-top: 3rem;
@@ -612,8 +655,19 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     search.removeAttribute("aria-activedescendant");
     active = -1;
   }
+  const portions = $("food-portions");
   function preview() {
     const grams = parseWeight(weight);
+    portions.hidden = !picked || picked.group === "custom";
+    if (picked) {
+      portions.querySelectorAll<HTMLButtonElement>("button").forEach((b) => {
+        const times = Number(b.dataset.times);
+        const g = Math.round(picked!.serving * times);
+        b.dataset.grams = String(g);
+        b.textContent = `${times === 0.5 ? "Half" : times} serving${times === 2 ? "s" : ""} · ${g} g`;
+        b.setAttribute("aria-pressed", String(grams === g));
+      });
+    }
     if (picked && grams) hint.textContent = `${grams} g of ${picked.name} is ${fmt((picked.per100[0] * grams) / 100)} kcal.`;
   }
   function pick(food: Picked, focusWeight = true) {
@@ -632,6 +686,7 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
   search.addEventListener("click", openList);
   search.addEventListener("input", () => {
     picked = null;
+    portions.hidden = true;
     openList();
   });
   search.addEventListener("blur", closeList);
@@ -652,8 +707,18 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
   options.forEach((o) => o.addEventListener("click", () => pick(readFood(o))));
   weight.addEventListener("input", preview);
 
+  portions.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest("button");
+    if (!b) return;
+    weight.value = b.dataset.grams!;
+    preview();
+  });
   section.querySelectorAll<HTMLElement>(".js-quick").forEach((b) =>
-    b.addEventListener("click", () => pick(readFood(options.find((o) => o.dataset.name === b.dataset.name)!), false)),
+    b.addEventListener("click", () => {
+      const food = readFood(options.find((o) => o.dataset.name === b.dataset.name)!);
+      addItem(food, food.serving);
+      added(food, food.serving);
+    }),
   );
 
   $("custom-use").addEventListener("click", () => {
@@ -714,6 +779,7 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
     $("macro-note").hidden = !items.some((i) => i.group === "custom");
     $("food-clear").hidden = items.length === 0;
     $("food-save").hidden = items.length === 0;
+    section.classList.toggle("is-empty", items.length === 0);
     if (items.length) $("food-saved").textContent = "";
 
     // The bowl looks full at about 600 g
@@ -725,7 +791,18 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
   }
 
   const clone = (id: string) => ($<HTMLTemplateElement>(id).content.firstElementChild!.cloneNode(true)) as HTMLElement;
+  function added(food: Picked, grams: number) {
+    hint.textContent = `Added ${grams} g of ${food.name}. Total ${fmt(items.reduce((s, i) => s + kcalOf(i), 0))} kcal.`;
+  }
   function addItem(food: Picked, grams: number) {
+    // The same food again adds to its weight instead of making a second row
+    const same = items.find((i) => i.name === food.name && i.per100[0] === food.per100[0]);
+    if (same) {
+      same.grams = Math.min(5000, same.grams + grams);
+      same.row.querySelector("input")!.value = String(same.grams);
+      render();
+      return;
+    }
     const row = clone("food-item");
     const layer = clone("food-layer");
     const item: Item = { ...food, grams, row, layer };
@@ -780,8 +857,9 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
       return;
     }
     addItem(picked, grams);
-    hint.textContent = `Added ${picked.name}. Total ${fmt(items.reduce((s, i) => s + kcalOf(i), 0))} kcal.`;
+    added(picked, grams);
     picked = null;
+    portions.hidden = true;
     search.value = "";
   });
   // The diary below keeps what is saved
@@ -790,7 +868,7 @@ const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal])
   });
   $("food-save").addEventListener("click", () => {
     const total = items.reduce((s, i) => s + kcalOf(i), 0);
-    const foods = items.map((i) => ({ name: `${i.name}, ${i.grams} g`, kcal: kcalOf(i) }));
+    const foods = items.map((i) => ({ name: `${i.name}, ${i.grams}\u00a0g`, kcal: kcalOf(i) }));
     document.dispatchEvent(new CustomEvent("diary:add", { detail: foods }));
     $("food-clear").click();
     $("food-saved").textContent = `Saved ${fmt(total)} kcal to ${$("food-save-day").textContent}.`;

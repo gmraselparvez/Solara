@@ -132,13 +132,13 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
           <p class="sum-sub tabular">
             Tk <span id="sum-per-day">760</span> a day · Tk <span id="sum-per-meal">380</span> a meal · delivery included
           </p>
-          <button id="copy-summary-btn" type="button" class="btn btn--light btn--lg">Copy my order</button>
-          <p class="sum-next">
-            Then paste it in a message to <a href={SITE.instagram} target="_blank" rel="noopener noreferrer">@eat_salora on Instagram</a>
+          <a id="send-order" class="btn btn--light btn--lg" href={SITE.instagramInbox} target="_blank" rel="noopener noreferrer">
+            Send on Instagram
+          </a>
+          <p id="send-note" class="sum-next" role="status">
+            We copy your order and open our inbox. Just paste and send.
           </p>
-          <p id="copy-feedback" class="sum-done" role="status" hidden>
-            ✓ Copied. Paste it into Instagram or WhatsApp to confirm your start date.
-          </p>
+          <pre id="send-text" class="sum-text" hidden></pre>
         </div>
       </aside>
     </div>
@@ -221,20 +221,21 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
     width: 100%;
     margin-top: 1.35rem;
   }
-  .sum-next,
-  .sum-done {
+  .sum-next {
     margin-top: 0.9rem;
     font-size: 0.92rem;
     text-align: center;
     color: rgb(255 255 255 / 0.85);
   }
-  .sum-next a {
-    font-weight: 700;
-    color: var(--white);
-    text-underline-offset: 3px;
-  }
-  .sum-done {
-    color: #a7f3d0;
+  .sum-text {
+    margin: 0.9rem 0 0;
+    padding: 1rem;
+    border-radius: var(--r-sm);
+    background: rgb(0 0 0 / 0.18);
+    font: inherit;
+    font-size: 0.88rem;
+    white-space: pre-wrap;
+    user-select: all;
   }
   @media (max-width: 480px) {
     .sum-bowl {
@@ -254,6 +255,7 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
 
 <script>
   import type { CalorieOption, OptionSlug } from "../data/salora";
+  import { copyNow } from "../lib/copy";
 
   const panel = document.getElementById("plan-summary-panel");
   if (panel) {
@@ -286,8 +288,9 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
     const codBox = document.getElementById("sum-cod-box")!;
     const advanceEl = document.getElementById("sum-advance")!;
     const cashDueEl = document.getElementById("sum-cash-due")!;
-    const copyBtn = document.getElementById("copy-summary-btn")!;
-    const copyFeedback = document.getElementById("copy-feedback")!;
+    const sendBtn = document.getElementById("send-order")!;
+    const sendNote = document.getElementById("send-note")!;
+    const sendText = document.getElementById("send-text")!;
 
     let latestText = "";
 
@@ -326,7 +329,7 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
       }
 
       latestText = [
-        `SALORA Meal Plan Request`,
+        `Hi SALORA, I would like to order this plan:`,
         `Option: ${opt.name} (${opt.kcalPerMeal} kcal / ${opt.proteinG}g protein per meal)`,
         `Duration: ${priceRow.label} (${priceRow.days * 2} meals)`,
         `Rice: ${rice === "basmati" ? "Basmati" : "Brown"}`,
@@ -375,17 +378,16 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
     );
     areaSelect.addEventListener("change", renderPlan);
 
-    copyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(latestText);
-        copyFeedback.hidden = false;
-        setTimeout(() => {
-          copyFeedback.hidden = true;
-        }, 4000);
-      } catch {
-        copyFeedback.textContent = latestText;
-        copyFeedback.hidden = false;
-      }
+    // One tap: copy the whole order, then the link itself opens SALORA's Instagram inbox
+    sendBtn.addEventListener("click", () => {
+      const text = latestText;
+      copyNow(text).then((copied) => {
+        sendNote.textContent = copied
+          ? "✓ Order copied. In the Instagram chat, press and hold, tap Paste, then Send."
+          : "Copy this order and send it in the Instagram chat:";
+        sendText.textContent = text;
+        sendText.hidden = copied;
+      });
     });
 
     renderPlan();

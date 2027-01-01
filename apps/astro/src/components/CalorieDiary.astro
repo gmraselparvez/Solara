@@ -301,7 +301,7 @@ const menu = JSON.stringify(MENU_DISHES.map((d) => [d.week, d.day, d.meal, d.nam
         ? "No SALORA delivery on Saturdays."
         : list.children.length
           ? ""
-          : "Nothing recorded yet. Add food to the bowl above and save it here.";
+          : "Nothing recorded yet. Choose your SALORA plan to tick your meals, or add food above and press Save.";
     $("diary-total").textContent = fmt(salora(d) + extra(d));
     $("diary-split").textContent =
       salora(d) && extra(d) ? `${fmt(salora(d))} kcal from SALORA, ${fmt(extra(d))} kcal extra` : "";
