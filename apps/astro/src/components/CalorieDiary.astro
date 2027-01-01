@@ -5,22 +5,11 @@ const menu = JSON.stringify(MENU_DISHES.map((d) => [d.week, d.day, d.meal, d.nam
 
 <section id="diary" class="section" data-menu={menu}>
   <div class="container">
-    <div class="head">
-      <div>
-        <h2 class="section-title">Your day, all counted</h2>
-        <p class="lead">On a SALORA plan? Choose your option, tick the meals you had, and extras add on top.</p>
-      </div>
-      <div class="plan">
-        <label class="field-label" for="diary-option">My SALORA plan</label>
-        <select id="diary-option" class="select-box">
-          <option value="">I don&apos;t have a plan</option>
-          {CALORIE_OPTIONS.map((o) => <option value={o.slug}>{o.name}</option>)}
-        </select>
-      </div>
-    </div>
+    <h2 class="section-title">Your day, all counted</h2>
+    <p class="lead">Tick the SALORA meals you had. Food you save above is added too.</p>
 
-    <div class="cols">
-      <div class="day">
+    <div class="two-col-app cols">
+      <div class="panel-card day">
         <div class="day-head">
           <button id="diary-prev" type="button" aria-label="Previous day">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
@@ -30,42 +19,59 @@ const menu = JSON.stringify(MENU_DISHES.map((d) => [d.week, d.day, d.meal, d.nam
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
           </button>
         </div>
+        <div class="plan">
+          <label for="diary-option">My plan</label>
+          <select id="diary-option" class="select-box">
+            <option value="">I don&apos;t have a plan</option>
+            {CALORIE_OPTIONS.map((o) => <option value={o.slug}>{o.name}</option>)}
+          </select>
+        </div>
         <ul id="diary-list" class="list"></ul>
         <p id="diary-empty" class="note"></p>
-        <p class="sum tabular"><span>Total</span><strong><span id="diary-total">0</span> kcal</strong></p>
-        <p id="diary-split" class="note tabular"></p>
+        <p class="note foot">Meals follow the 3-week menu and may vary slightly.</p>
       </div>
 
-      <div class="history">
-        <h3>Past days</h3>
-        <ul id="diary-history"></ul>
-        <p id="diary-nohistory" class="note">Days you record will show here with the date and meals.</p>
-        <p class="note">Saved on this phone or computer only. Meals follow the 3-week menu, which may vary slightly.</p>
+      <div class="sum-panel">
+        <p class="sum-label" id="diary-when"></p>
+        <p class="sum-total tabular"><span id="diary-total">0</span> <small>kcal</small></p>
+        <dl class="sum-lines tabular">
+          <div><dt>SALORA meals</dt><dd id="diary-salora"></dd></div>
+          <div><dt>Extra food</dt><dd id="diary-extra"></dd></div>
+        </dl>
+        <h3 class="week-title">Last 7 days</h3>
+        <ul id="diary-week" class="week tabular"></ul>
+        <p class="sum-next">Saved on this phone or computer only.</p>
       </div>
     </div>
   </div>
 </section>
 
 <style>
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1.5rem 3rem;
-  }
   .lead {
     margin-top: 0.75rem;
-    max-width: 48ch;
-  }
-  .plan {
-    flex: 0 1 260px;
   }
   .cols {
-    margin-top: 2.5rem;
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(2rem, 6vw, 5.5rem);
+    margin-top: 2.25rem;
+  }
+  .day {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+  .plan {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .plan label {
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  .plan select {
+    flex: 0 1 15rem;
+    min-width: 0;
   }
   h3 {
     font-size: 1.25rem;
@@ -76,7 +82,9 @@ const menu = JSON.stringify(MENU_DISHES.map((d) => [d.week, d.day, d.meal, d.nam
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 1rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line);
   }
   .day-head button,
   .list :global(.x) {
@@ -100,31 +108,41 @@ const menu = JSON.stringify(MENU_DISHES.map((d) => [d.week, d.day, d.meal, d.nam
     font-size: 1.4rem;
   }
   button:focus-visible,
-  .list :global(:focus-visible),
-  .history :global(button:focus-visible) {
+  .list :global(:focus-visible) {
     outline: 2px solid var(--brand);
     outline-offset: 2px;
+  }
+  .list {
+    display: grid;
+    gap: 0.75rem;
   }
   .list :global(li) {
     display: flex;
     align-items: center;
-    gap: 0.85rem;
-    min-height: 64px;
-    border-top: 1px solid var(--line);
+    gap: 0.75rem;
+    min-height: 76px;
+    padding-inline: 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .list :global(li:has(input:checked)) {
+    border-color: var(--brand);
+    background: var(--brand-tint);
   }
   .list :global(label) {
     flex: 1;
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 0.85rem;
-    padding-block: 0.6rem;
+    gap: 1rem;
+    padding-block: 0.9rem;
     cursor: pointer;
   }
   .list :global(input) {
     flex: none;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     accent-color: var(--brand);
   }
   .list :global(.name) {
@@ -143,20 +161,6 @@ const menu = JSON.stringify(MENU_DISHES.map((d) => [d.week, d.day, d.meal, d.nam
     font-weight: 700;
     white-space: nowrap;
   }
-  .sum {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-top: 0.5rem;
-    padding-top: 1rem;
-    border-top: 2px solid var(--ink);
-    font-weight: 700;
-  }
-  .sum strong {
-    font-size: 1.75rem;
-    letter-spacing: -0.03em;
-    color: var(--brand);
-  }
   .note {
     margin-top: 0.5rem;
     font-size: 0.9rem;
@@ -165,35 +169,82 @@ const menu = JSON.stringify(MENU_DISHES.map((d) => [d.week, d.day, d.meal, d.nam
   .note:empty {
     display: none;
   }
-  .history ul {
+  .foot {
+    margin-top: auto;
+    padding-top: 1.25rem;
+  }
+  .sum-total {
+    margin-top: 0.6rem;
+  }
+  .sum-total small {
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+  .sum-lines {
+    margin-block: 0;
+    padding-block: 1rem 1.75rem;
+  }
+  .week-title {
+    margin-top: auto;
+    font-size: 1rem;
+  }
+  .week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.4rem;
     margin-top: 0.75rem;
   }
-  .history :global(li button) {
+  .week :global(button) {
     width: 100%;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.1rem 1rem;
-    padding: 0.85rem 0;
+    gap: 0.35rem;
+    justify-items: center;
+    padding: 0.5rem 0 0.45rem;
     border: 0;
-    border-bottom: 1px solid var(--line);
+    border-radius: var(--r-sm);
     background: none;
-    text-align: left;
+    color: rgb(255 255 255 / 0.82);
+    font-size: 0.8rem;
+    font-weight: 600;
     cursor: pointer;
   }
-  .history :global(li button strong) {
-    font-weight: 700;
+  .week :global(button:hover) {
+    background: rgb(255 255 255 / 0.08);
   }
-  .history :global(li button small) {
-    grid-column: 1 / -1;
-    font-size: 0.88rem;
-    color: var(--muted);
+  .week :global(button[aria-current]) {
+    background: rgb(255 255 255 / 0.14);
+    color: var(--white);
   }
-  @media (max-width: 860px) {
-    .cols {
-      grid-template-columns: minmax(0, 1fr);
+  .week :global(button:focus-visible) {
+    outline: 2px solid #a7f3d0;
+    outline-offset: 2px;
+  }
+  .week :global(i) {
+    position: relative;
+    width: 62%;
+    height: 76px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: rgb(255 255 255 / 0.12);
+  }
+  .week :global(i b) {
+    position: absolute;
+    inset: auto 0 0;
+    border-radius: 6px;
+    background: #a7f3d0;
+  }
+  @media (max-width: 480px) {
+    .day {
+      padding: 1.1rem;
     }
-    .plan {
-      flex-basis: 100%;
+    .list :global(li) {
+      padding-inline: 0.85rem;
+    }
+    .week {
+      gap: 0.15rem;
+    }
+    .week :global(button) {
+      font-size: 0.72rem;
     }
   }
 </style>
@@ -301,29 +352,36 @@ const menu = JSON.stringify(MENU_DISHES.map((d) => [d.week, d.day, d.meal, d.nam
         ? "No SALORA delivery on Saturdays."
         : list.children.length
           ? ""
-          : "Nothing recorded yet. Choose your SALORA plan to tick your meals, or add food above and press Save.";
+          : "Choose your plan to see your meals, or add food above and press Save.";
     $("diary-total").textContent = fmt(salora(d) + extra(d));
-    $("diary-split").textContent =
-      salora(d) && extra(d) ? `${fmt(salora(d))} kcal from SALORA, ${fmt(extra(d))} kcal extra` : "";
+    $("diary-when").textContent = date === today ? "Today so far" : formatDay(date);
+    $("diary-salora").textContent = `${fmt(salora(d))} kcal`;
+    $("diary-extra").textContent = `${fmt(extra(d))} kcal`;
 
-    const past = Object.keys(store.days).filter((k) => k !== date).sort().reverse().slice(0, 21);
-    $("diary-nohistory").hidden = past.length > 0;
-    $("diary-history").replaceChildren(
-      ...past.map((k) => {
-        const p = store.days[k]!;
+    // The seven days up to today, or up to an older day being looked at
+    const end = date < addDays(today, -6) ? date : today;
+    const week7 = Array.from({ length: 7 }, (_, i) => addDays(end, i - 6));
+    const sums = week7.map((k) => salora(dayOf(k)) + extra(dayOf(k)));
+    const top = Math.max(2000, ...sums);
+    const focused = document.activeElement?.closest("#diary-week") ? date : null;
+    $("diary-week").replaceChildren(
+      ...week7.map((k, i) => {
         const li = document.createElement("li");
         const b = document.createElement("button");
         b.type = "button";
-        b.append(
-          text("strong", formatDay(k)),
-          text("strong", `${fmt(salora(p) + extra(p))} kcal`, "tabular"),
-          text("small", [p.lunch, p.dinner, ...p.extras].filter(Boolean).map((e) => e!.name).join(", ")),
-        );
+        b.setAttribute("aria-label", `${formatDay(k)}, ${fmt(sums[i]!)} kcal`);
+        if (k === date) b.setAttribute("aria-current", "date");
+        const bar = document.createElement("i");
+        const fill = document.createElement("b");
+        fill.style.height = `${(sums[i]! / top) * 100}%`;
+        bar.append(fill);
+        b.append(text("span", sums[i] ? fmt(sums[i]!) : "–"), bar, text("span", formatDay(k).slice(0, 3)));
         b.addEventListener("click", () => go(k));
         li.append(b);
         return li;
       }),
     );
+    if (focused) $("diary-week").querySelector<HTMLElement>("[aria-current]")?.focus();
     document.dispatchEvent(new CustomEvent("diary:date", { detail: date === today ? "today" : formatDay(date) }));
   }
   function go(d: string) {
