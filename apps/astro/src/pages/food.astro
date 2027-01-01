@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import FoodCalculator from "../components/FoodCalculator.astro";
+import CalorieDiary from "../components/CalorieDiary.astro";
+import { SITE } from "../data/salora";
+---
+
+<BaseLayout
+  title={`Track your calories · ${SITE.name}`}
+  description="Record extra meals and your SALORA lunch and dinner, and see your calories for each day."
+  currentPath="/food"
+>
+  <div class="food-page"><FoodCalculator /></div>
+  <CalorieDiary />
+</BaseLayout>
+
+<style>
+  .food-page {
+    padding-top: var(--header-h);
+    background: var(--brand-dark);
+  }
+</style>

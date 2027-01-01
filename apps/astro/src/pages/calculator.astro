@@ -13,8 +13,11 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
 >
   <section class="page-hero">
     <div class="container">
-      <p class="eyebrow">SALORA Calorie Calculator</p>
-      <h1 class="display-title" style="margin-top: 0.5rem;">Find your option</h1>
+      <p class="eyebrow eyebrow--pill">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        SALORA Calorie Calculator
+      </p>
+      <h1 class="display-title" style="margin-top: 0.9rem;">Find <em>your option</em></h1>
       <p class="lead" style="margin-top: 0.85rem; max-width: 62ch;">
         Answer six quick questions. We estimate what you burn in a day using Mifflin-St Jeor and pick the option
         whose two SALORA meals cover 65% of your target.
@@ -83,6 +86,10 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
           <input id="calc-medical" type="checkbox" style="margin-top: 0.25rem; width: 18px; height: 18px; accent-color: var(--color-brand);" />
           <span>Pregnant, breastfeeding, or managing a medical condition requiring clinical nutrition advice</span>
         </label>
+        <div id="calc-consult" class="consult" role="status" hidden>
+          <p><strong>Not sure this fits you?</strong> Talk to our nutritionist before you choose a plan.</p>
+          <a class="btn btn--primary" href="/consultation">Book a consultation</a>
+        </div>
       </form>
 
       <aside
@@ -170,6 +177,22 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
   </section>
 </BaseLayout>
 
+<style>
+  .consult {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: var(--r-md);
+    background: var(--brand-tint);
+  }
+  .consult p {
+    flex: 1 1 15rem;
+  }
+</style>
+
 <script>
   import { calculate, type CalculatorConfig, type GoalKey, type Sex } from "@salora/core/calculator";
   import type { CalorieOption } from "../data/salora";
@@ -203,6 +226,7 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
     const floorNoteEl = document.getElementById("res-floor-note")!;
     const extraNoteEl = document.getElementById("res-extra-note")!;
     const referralNoteEl = document.getElementById("res-referral-note")!;
+    const consultEl = document.getElementById("calc-consult")!;
     const ctaEl = document.getElementById("res-plan-cta") as HTMLAnchorElement;
     const menuCtaEl = document.getElementById("res-menu-cta") as HTMLAnchorElement;
 
@@ -239,6 +263,7 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
       floorNoteEl.hidden = !res.floored;
       extraNoteEl.hidden = !res.needsExtraPortion;
       referralNoteEl.hidden = !res.needsReferral;
+      consultEl.hidden = !hasMedicalFlag;
     }
 
     sexBtns.forEach((btn) =>

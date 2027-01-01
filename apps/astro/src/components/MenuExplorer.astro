@@ -6,21 +6,27 @@ import {
   WEEKDAYS_ORDER,
   dishCategory,
   dishThumb,
-  type MenuDish,
 } from "../data/salora";
 
 const weeks = [1, 2, 3] as const;
+const meals = [
+  { slug: "lunch", label: "Lunch", window: "12:00–1:30 pm" },
+  { slug: "dinner", label: "Dinner", window: "7:00–8:30 pm" },
+] as const;
+const filters = [
+  { slug: "all", label: "All dishes" },
+  { slug: "chicken", label: "Chicken & egg" },
+  { slug: "seafood", label: "Fish & prawns" },
+  { slug: "veg", label: "Paneer, tofu & soya" },
+] as const;
 
-function dishesForWeek(week: number) {
-  return WEEKDAYS_ORDER.map((day) => {
-    const lunch = MENU_DISHES.find((d) => d.week === week && d.day === day && d.meal === "lunch") ?? null;
-    const dinner = MENU_DISHES.find((d) => d.week === week && d.day === day && d.meal === "dinner") ?? null;
-    return { day, lunch, dinner };
-  });
-}
+const findDish = (week: number, day: string, meal: string) =>
+  MENU_DISHES.find((d) => d.week === week && d.day === day && d.meal === meal);
 
-function serializeNutrition(dish: MenuDish) {
-  return JSON.stringify(dish.nutrition);
+function allergenText(codes: string[]) {
+  if (codes.length === 0) return "No listed allergens";
+  const names = codes.map((c) => ALLERGEN_LEGEND.find((a) => a.code === c)?.label.toLowerCase() ?? c);
+  return `Contains ${names.join(", ")}`;
 }
 ---
 
@@ -35,177 +41,594 @@ function serializeNutrition(dish: MenuDish) {
       </p>
     </div>
 
-    <div class="menu-toolbar">
-      <div class="segmented" role="group" aria-label="Select menu week">
-        {
-          weeks.map((w) => (
-            <button
-              type="button"
-              class="seg-btn js-week-btn"
-              data-week={String(w)}
-              aria-pressed={w === 1 ? "true" : "false"}
-            >
-              Week {w}
-            </button>
-          ))
-        }
-      </div>
-
-      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem;">
-        <span style="font-size: 0.84rem; font-weight: 600; color: var(--color-muted);">Calories for:</span>
-        <div class="segmented" role="group" aria-label="Show calories for option">
+    <div class="planner" id="menu-planner">
+      <div class="planner-index">
+        <div class="weeks" role="group" aria-label="Menu week">
           {
-            CALORIE_OPTIONS.map((opt) => (
-              <button
-                type="button"
-                class="seg-btn js-option-btn"
-                data-option={opt.slug}
-                aria-pressed={opt.slug === "cut" ? "true" : "false"}
-              >
-                {opt.name}
+            weeks.map((w) => (
+              <button type="button" class="week js-week" data-week={w} aria-pressed={w === 1 ? "true" : "false"}>
+                Week {w}
               </button>
             ))
           }
         </div>
+
+        {
+          weeks.map((w) => (
+            <div class="days js-days" data-week={w} role="group" aria-label={`Week ${w} days`} hidden={w !== 1}>
+              {WEEKDAYS_ORDER.map((day, i) => (
+                <button
+                  type="button"
+                  class="day js-day"
+                  data-day={day}
+                  aria-pressed={w === 1 && i === 0 ? "true" : "false"}
+                >
+                  <span class="day-name">
+                    {day.slice(0, 3)}<span class="day-rest">{day.slice(3)}</span></span>
+                  <span class="day-dishes">
+                    {meals.map((m) => {
+                      const dish = findDish(w, day, m.slug);
+                      return dish ? (
+                        <span class="day-dish js-day-dish" data-category={dishCategory(dish)}>
+                          {dish.name}
+                        </span>
+                      ) : null;
+                    })}
+                  </span>
+                </button>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="planner-stage">
+        <div class="portion">
+          <span class="portion-label" id="portion-label">Portion</span>
+          <div class="portion-options" role="group" aria-labelledby="portion-label">
+            {
+              CALORIE_OPTIONS.map((o) => (
+                <button
+                  type="button"
+                  class="portion-btn js-option"
+                  data-option={o.slug}
+                  aria-pressed={o.slug === "cut" ? "true" : "false"}
+                >
+                  {o.name}
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        {
+          weeks.map((w) =>
+            WEEKDAYS_ORDER.map((day, i) => (
+              <div class="plates js-plates" data-week={w} data-day={day} hidden={!(w === 1 && i === 0)}>
+                {meals.map((m) => {
+                  const dish = findDish(w, day, m.slug);
+                  if (!dish) return null;
+                  const photo = dishThumb(dish.name);
+                  const [kcal, protein] = dish.nutrition.cut;
+                  return (
+                    <article
+                      class="plate js-plate"
+                      data-category={dishCategory(dish)}
+                      data-nutrition={JSON.stringify(dish.nutrition)}
+                    >
+                      <p class="plate-meal">
+                        <strong>{m.label}</strong>
+                        <span class="tabular">{m.window}</span>
+                      </p>
+                      {photo ? (
+                        <div class="plate-visual">
+                          <img src={photo} alt="" width="1122" height="1402" loading="lazy" decoding="async" />
+                        </div>
+                      ) : (
+                        <div class="plate-visual plate-visual--text">
+                          <h3 class="plate-name">{dish.name}</h3>
+                          <p>{dish.desc}</p>
+                        </div>
+                      )}
+                      <div class="plate-body">
+                        {photo ? <h3 class="plate-name">{dish.name}</h3> : null}
+                        {photo ? <p class="plate-desc">{dish.desc}</p> : null}
+                        <p class="plate-allergens">{allergenText(dish.allergens)}</p>
+                      </div>
+                      <p class="plate-macros tabular">
+                        <span><strong class="js-kcal">{kcal}</strong> kcal</span>
+                        <span><strong class="js-protein">{protein}</strong> g protein</span>
+                      </p>
+                    </article>
+                  );
+                })}
+              </div>
+            )),
+          )
+        }
+      </div>
+
+      <div class="finder" role="group" aria-label="Highlight dishes by protein">
+        {
+          filters.map((f) => (
+            <button
+              type="button"
+              class="finder-btn js-filter"
+              data-filter={f.slug}
+              aria-pressed={f.slug === "all" ? "true" : "false"}
+            >
+              {f.label}
+            </button>
+          ))
+        }
       </div>
     </div>
 
-    <div class="filter-pills" role="group" aria-label="Filter dishes by protein">
-      <button type="button" class="filter-pill js-filter-btn" data-filter="all" aria-pressed="true">
-        All 12 dishes / week
-      </button>
-      <button type="button" class="filter-pill js-filter-btn" data-filter="chicken" aria-pressed="false">
-        Chicken &amp; Egg
-      </button>
-      <button type="button" class="filter-pill js-filter-btn" data-filter="seafood" aria-pressed="false">
-        Fish &amp; Prawns
-      </button>
-      <button type="button" class="filter-pill js-filter-btn" data-filter="veg" aria-pressed="false">
-        Paneer / Tofu / Soya
-      </button>
-    </div>
-
-    {
-      weeks.map((w) => (
-        <div class="menu-days js-week-panel" data-week-panel={String(w)} hidden={w !== 1}>
-          {dishesForWeek(w).map(({ day, lunch, dinner }) => (
-            <div class="menu-day-row js-day-row">
-              <div class="menu-day-label">
-                <p class="menu-day-name">{day}</p>
-                <p class="menu-day-sub">Week {w}</p>
-              </div>
-
-              {[lunch, dinner].map((dish) => {
-                if (!dish) return <div />;
-                const thumb = dishThumb(dish.name);
-                const cat = dishCategory(dish);
-                const cutMacros = dish.nutrition.cut;
-                return (
-                  <article
-                    class="dish-slot js-dish-slot"
-                    data-category={cat}
-                    data-nutrition={serializeNutrition(dish)}
-                  >
-                    {thumb ? (
-                      <img class="dish-thumb" src={thumb} alt={dish.name} width="164" height="164" decoding="async" />
-                    ) : null}
-                    <div class="dish-content">
-                      <span class="dish-meal-badge">{dish.meal}</span>
-                      <h3 class="dish-name">{dish.name}</h3>
-                      <p class="dish-desc">{dish.desc}</p>
-                      <div class="dish-footer">
-                        <span class="dish-macros tabular js-dish-macros">
-                          {cutMacros[0]} kcal · {cutMacros[1]} g protein
-                        </span>
-                        {dish.allergens.length > 0 ? (
-                          <div class="allergen-list" aria-label={`Allergens: ${dish.allergens.join(", ")}`}>
-                            {dish.allergens.map((a) => (
-                              <span class="allergen-chip">{a}</span>
-                            ))}
-                          </div>
-                        ) : null}
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-      ))
-    }
-
-    <p class="menu-footnote">
-      <strong>Allergens:</strong>{" "}
-      {ALLERGEN_LEGEND.map((a, i) => `${a.code} ${a.label}${i < ALLERGEN_LEGEND.length - 1 ? " · " : "."}`)} Menu may
-      vary slightly. Tell us about any food allergies before your first delivery.
+    <p class="menu-note">
+      Menu may vary slightly. Tell us about any food allergies before your first delivery.
     </p>
   </div>
 </section>
 
+<style>
+  .planner {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 2rem;
+    row-gap: 1rem;
+  }
+  .planner-index {
+    grid-area: 1 / 1;
+  }
+  .planner-stage {
+    grid-area: 1 / 2 / 3 / 3;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .finder {
+    grid-area: 2 / 1;
+  }
+
+  button {
+    cursor: pointer;
+    transition:
+      background-color 0.18s var(--ease),
+      color 0.18s var(--ease),
+      border-color 0.18s var(--ease);
+  }
+  button:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  /* Weeks */
+  .weeks {
+    display: flex;
+    gap: 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .week {
+    min-height: 46px;
+    padding: 0;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    background: none;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .week:hover {
+    color: var(--ink);
+  }
+  .week[aria-pressed="true"] {
+    color: var(--brand);
+    border-color: var(--brand);
+  }
+
+  /* Days: the whole week at a glance */
+  .days {
+    margin-top: 0.75rem;
+    display: grid;
+    gap: 0.25rem;
+  }
+  .day {
+    display: grid;
+    grid-template-columns: 6.25rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 72px;
+    padding: 0.7rem 1rem;
+    border: 0;
+    border-radius: var(--r-md);
+    background: none;
+    text-align: left;
+  }
+  .day:hover {
+    background: var(--brand-tint);
+  }
+  .day-name {
+    font-size: 0.92rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .day-dishes {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .day-dish {
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--muted);
+    transition: opacity 0.18s var(--ease);
+  }
+  .day[aria-pressed="true"] {
+    background: var(--brand);
+    color: var(--white);
+  }
+  .day[aria-pressed="true"] .day-dish {
+    color: var(--white);
+  }
+  .day-dish.is-match {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .day-dish.is-dim {
+    opacity: 0.45;
+  }
+  .day[aria-pressed="true"] .day-dish.is-match {
+    color: var(--white);
+  }
+  .day[aria-pressed="true"] .day-dish.is-dim {
+    opacity: 0.7;
+  }
+
+  /* Protein finder */
+  .finder {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 0.35rem;
+  }
+  .finder-btn {
+    min-height: 40px;
+    padding: 0.4rem 0.72rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: var(--white);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .finder-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .finder-btn[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--white);
+  }
+
+  /* Portion */
+  .portion {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+  .portion-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .portion-options {
+    display: flex;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: var(--white);
+  }
+  .portion-btn {
+    min-height: 40px;
+    padding: 0.4rem 1rem;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: none;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .portion-btn:hover {
+    color: var(--ink);
+  }
+  .portion-btn[aria-pressed="true"] {
+    background: var(--brand);
+    color: var(--white);
+  }
+
+  /* The day's two meals */
+  .plates {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    animation: plates-in 0.3s var(--ease);
+  }
+  @keyframes plates-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  .plate {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--white);
+    transition: opacity 0.18s var(--ease);
+  }
+  .plate.is-dim {
+    opacity: 0.5;
+  }
+  .plate-meal {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.9rem 1.25rem;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .plate-meal strong {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .plate-visual {
+    position: relative;
+    flex: 1 1 260px;
+    min-height: 260px;
+    background: var(--brand-tint);
+  }
+  .plate-visual img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .plate-visual--text {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--brand);
+    text-wrap: pretty;
+  }
+  .plate-visual--text .plate-name {
+    font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.1rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .plate-visual--text + .plate-body .plate-allergens {
+    margin-top: 0;
+  }
+  .plate-body {
+    padding: 1.1rem 1.25rem 1rem;
+  }
+  .plate-name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .plate-desc {
+    margin-top: 0.4rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .plate-allergens {
+    margin-top: 0.5rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .plate-macros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0 1.25rem;
+    padding: 0.8rem 0 1rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .plate-macros strong {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--brand);
+  }
+
+  .menu-note {
+    margin-top: 1.5rem;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 960px) {
+    .planner {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+    }
+    .planner-index,
+    .planner-stage,
+    .finder {
+      grid-area: auto;
+    }
+    .finder {
+      order: 1;
+    }
+    .planner-stage {
+      order: 2;
+    }
+    .days {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.35rem;
+    }
+    .day {
+      display: flex;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0.4rem 0;
+      border: 1px solid var(--line);
+      background: var(--white);
+    }
+    .day.is-dim {
+      opacity: 0.45;
+    }
+    /* Dish names stay available to screen readers; the cards show them visually. */
+    .day-rest,
+    .day-dishes {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .day {
+      position: relative;
+    }
+    .portion {
+      justify-content: flex-start;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .portion-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .portion-options {
+      flex: 1;
+    }
+    .portion-btn {
+      flex: 1;
+      padding-inline: 0.25rem;
+    }
+    .plates {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* Highlighted dish first */
+    .plate.is-dim {
+      order: 1;
+    }
+    .plate-visual {
+      flex-basis: 210px;
+      min-height: 210px;
+    }
+    .plate-visual--text {
+      flex-basis: auto;
+      min-height: 0;
+      font-size: 1.1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .plates {
+      animation: none;
+    }
+    button,
+    .plate,
+    .day-dish {
+      transition: none;
+    }
+  }
+</style>
+
 <script>
-  const weekBtns = document.querySelectorAll<HTMLButtonElement>(".js-week-btn");
-  const weekPanels = document.querySelectorAll<HTMLElement>(".js-week-panel");
-  const optionBtns = document.querySelectorAll<HTMLButtonElement>(".js-option-btn");
-  const filterBtns = document.querySelectorAll<HTMLButtonElement>(".js-filter-btn");
-  const dishSlots = document.querySelectorAll<HTMLElement>(".js-dish-slot");
+  const root = document.getElementById("menu-planner");
+  if (root) {
+    const all = (selector: string, scope: HTMLElement = root) =>
+      Array.from(scope.querySelectorAll<HTMLElement>(selector));
+    const press = (el: HTMLElement, on: boolean) => el.setAttribute("aria-pressed", String(on));
 
-  let activeWeek = "1";
-  let activeOption = "cut";
-  let activeFilter = "all";
+    const state = { week: "1", day: "Sunday", option: "cut", filter: "all" };
+    const matches = (el: HTMLElement) => state.filter === "all" || el.dataset.category === state.filter;
+    const dayMatches = (day: HTMLElement) => all(".js-day-dish", day).some(matches);
 
-  function syncMenu() {
-    weekBtns.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.week === activeWeek)));
-    weekPanels.forEach((panel) => {
-      panel.hidden = panel.dataset.weekPanel !== activeWeek;
-    });
-    optionBtns.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.option === activeOption)));
-    filterBtns.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.filter === activeFilter)));
+    function render() {
+      all(".js-week").forEach((b) => press(b, b.dataset.week === state.week));
+      all(".js-option").forEach((b) => press(b, b.dataset.option === state.option));
+      all(".js-filter").forEach((b) => press(b, b.dataset.filter === state.filter));
 
-    dishSlots.forEach((slot) => {
-      const raw = slot.dataset.nutrition;
-      if (raw) {
-        const parsed = JSON.parse(raw) as Record<string, [number, number]>;
-        const pair = parsed[activeOption];
-        const label = slot.querySelector(".js-dish-macros");
-        if (pair && label) {
-          label.textContent = `${pair[0]} kcal · ${pair[1]} g protein`;
+      all(".js-days").forEach((list) => {
+        list.hidden = list.dataset.week !== state.week;
+      });
+      all(".js-day").forEach((b) => {
+        press(b, b.dataset.day === state.day);
+        b.classList.toggle("is-dim", !dayMatches(b));
+      });
+      all(".js-day-dish").forEach((d) => {
+        d.classList.toggle("is-match", state.filter !== "all" && matches(d));
+        d.classList.toggle("is-dim", !matches(d));
+      });
+
+      all(".js-plates").forEach((p) => {
+        p.hidden = p.dataset.week !== state.week || p.dataset.day !== state.day;
+      });
+      all(".js-plate").forEach((plate) => {
+        plate.classList.toggle("is-dim", !matches(plate));
+        const nutrition = JSON.parse(plate.dataset.nutrition ?? "{}") as Record<string, [number, number]>;
+        const pair = nutrition[state.option];
+        const kcal = plate.querySelector(".js-kcal");
+        const protein = plate.querySelector(".js-protein");
+        if (pair && kcal && protein) {
+          kcal.textContent = String(pair[0]);
+          protein.textContent = String(pair[1]);
         }
-      }
-      const match = activeFilter === "all" || slot.dataset.category === activeFilter;
-      slot.style.display = match ? "" : "none";
-    });
+      });
+    }
 
-    document.querySelectorAll<HTMLElement>(".js-day-row").forEach((row) => {
-      const visibleCount = Array.from(row.querySelectorAll<HTMLElement>(".js-dish-slot")).filter(
-        (s) => s.style.display !== "none",
-      ).length;
-      row.style.display = visibleCount > 0 ? "" : "none";
-    });
+    // With a protein highlighted, make sure the open day actually contains it.
+    function moveToMatchingDay() {
+      const days = all(`.js-days[data-week="${state.week}"] .js-day`);
+      const current = days.find((d) => d.dataset.day === state.day);
+      if (current && dayMatches(current)) return;
+      state.day = days.find(dayMatches)?.dataset.day ?? state.day;
+    }
+
+    const onPick = (selector: string, key: "week" | "day" | "option" | "filter") =>
+      all(selector).forEach((b) =>
+        b.addEventListener("click", () => {
+          state[key] = b.dataset[key] ?? state[key];
+          if (key === "week" || key === "filter") moveToMatchingDay();
+          render();
+        }),
+      );
+    onPick(".js-week", "week");
+    onPick(".js-day", "day");
+    onPick(".js-option", "option");
+    onPick(".js-filter", "filter");
+
+    const linkedOption = new URLSearchParams(window.location.search).get("option");
+    if (linkedOption && all(".js-option").some((b) => b.dataset.option === linkedOption)) {
+      state.option = linkedOption;
+    }
+    render();
   }
-
-  const initialOpt = new URLSearchParams(window.location.search).get("option");
-  if (initialOpt === "lean" || initialOpt === "cut" || initialOpt === "balance" || initialOpt === "build") {
-    activeOption = initialOpt;
-    syncMenu();
-  }
-
-  weekBtns.forEach((btn) =>
-    btn.addEventListener("click", () => {
-      activeWeek = btn.dataset.week ?? "1";
-      syncMenu();
-    }),
-  );
-  optionBtns.forEach((btn) =>
-    btn.addEventListener("click", () => {
-      activeOption = btn.dataset.option ?? "cut";
-      syncMenu();
-    }),
-  );
-  filterBtns.forEach((btn) =>
-    btn.addEventListener("click", () => {
-      activeFilter = btn.dataset.filter ?? "all";
-      syncMenu();
-    }),
-  );
 </script>

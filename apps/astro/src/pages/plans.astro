@@ -12,8 +12,11 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
 >
   <section class="page-hero">
     <div class="container">
-      <p class="eyebrow">Plans &amp; pricing</p>
-      <h1 class="display-title" style="margin-top: 0.5rem;">Choose your plan</h1>
+      <p class="eyebrow eyebrow--pill">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        Plans &amp; pricing · Delivery included
+      </p>
+      <h1 class="display-title" style="margin-top: 0.9rem;">Choose <em>your plan</em></h1>
       <p class="lead" style="margin-top: 0.85rem; max-width: 62ch;">
         Pick your calorie option, then 3, 7 or 21 days. The longer the plan, the less each day costs. Delivery is
         included and plans never auto-renew.
@@ -172,10 +175,12 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
     const options = JSON.parse(panel.dataset.options ?? "[]") as CalorieOption[];
     const basmatiPerDay = Number(panel.dataset.basmati ?? "30");
 
+    const isOption = (slug: string | null | undefined): slug is OptionSlug => options.some((o) => o.slug === slug);
     const params = new URLSearchParams(window.location.search);
     const paramOpt = params.get("option") as OptionSlug | null;
-    let activeOpt: OptionSlug = options.some((o) => o.slug === paramOpt) ? (paramOpt as OptionSlug) : "lean";
-    let activeDays = 21;
+    let activeOpt: OptionSlug = isOption(paramOpt) ? paramOpt : "lean";
+    const paramDays = Number(params.get("days"));
+    let activeDays = [3, 7, 21].includes(paramDays) ? paramDays : 21;
     let rice: "brown" | "basmati" = "brown";
     let payMode: "full" | "cod" = "full";
 
@@ -249,6 +254,20 @@ const serializedOptions = JSON.stringify(CALORIE_OPTIONS);
       b.addEventListener("click", () => {
         activeOpt = (b.dataset.option as OptionSlug) || "lean";
         renderPlan();
+      }),
+    );
+    // Lean, Cut, Balance and Build in the header switch the plan here, without reloading the page
+    document.querySelectorAll<HTMLAnchorElement>("header a[href*='option=']").forEach((a) =>
+      a.addEventListener("click", (e) => {
+        const url = new URL(a.href);
+        const slug = url.searchParams.get("option");
+        if (!isOption(slug) || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        activeOpt = slug;
+        history.replaceState(null, "", url.pathname + url.search);
+        renderPlan();
+        a.blur();
+        window.scrollTo({ top: 0 });
       }),
     );
     dayBtns.forEach((b) =>

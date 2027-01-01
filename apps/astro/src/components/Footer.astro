@@ -1,48 +1,387 @@
 ---
-import { SITE } from "../data/salora";
+import { CALORIE_OPTIONS, DELIVERY_AREAS, SITE } from "../data/salora";
+
+const routes = Object.entries(
+  DELIVERY_AREAS.reduce<Record<string, string[]>>((acc, a) => {
+    const key = a.route.split(" · ")[1] ?? a.route;
+    (acc[key] ??= []).push(a.name);
+    return acc;
+  }, {}),
+);
+const deliveryWindow = DELIVERY_AREAS[0]?.window ?? "";
+const fmt = (n: number) => n.toLocaleString("en-US");
 ---
 
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-grid">
+<footer class="sf">
+  <div class="sf-wrap">
+    <!-- Closing invitation -->
+    <div class="sf-invite">
       <div>
-        <img
-          src="/media/logo.png"
-          alt={SITE.name}
-          width="1408"
-          height="472"
-          style="height: 36px; width: auto; filter: brightness(0) invert(1);"
-        />
-        <p style="margin-top: 1.15rem; font-family: var(--font-heading); font-size: 1.25rem; color: var(--color-cream);">
-          {SITE.tagline}
-        </p>
-        <p style="margin-top: 0.5rem; max-width: 38ch; font-size: 0.9rem; color: rgb(255 255 255 / 0.72);">
-          {SITE.footerAbout}
-        </p>
+        <p class="sf-eyebrow">{SITE.tagline}</p>
+        <h2 class="sf-invite-title">Your next lunch could be <em>weighed for you.</em></h2>
       </div>
+      <div class="sf-invite-actions">
+        <a class="sf-btn sf-btn--light" href="/calculator">Find my option</a>
+        <a class="sf-btn sf-btn--ghost" href="/plans">See plans &amp; prices</a>
+      </div>
+    </div>
 
-      <nav aria-label="Footer explore">
-        <p class="footer-heading">Explore</p>
-        <a class="footer-link" href="/#menu">3-week menu</a>
-        <a class="footer-link" href="/#options">Four calorie options</a>
-        <a class="footer-link" href="/#kitchen">How we cook</a>
-        <a class="footer-link" href="/plans">Plans &amp; pricing</a>
-        <a class="footer-link" href="/calculator">Calorie calculator</a>
-      </nav>
-
-      <div>
-        <p class="footer-heading">Delivery &amp; Contact</p>
-        <p style="font-size: 0.9rem; color: rgb(255 255 255 / 0.78); padding-block: 0.35rem;">{SITE.area}</p>
-        <a class="footer-link" href="/#delivery">Check delivery zone</a>
-        <a class="footer-link" href={SITE.instagram} target="_blank" rel="noopener noreferrer">
-          Instagram · @eat_salora
+    <!-- Info grid -->
+    <div class="sf-grid">
+      <div class="sf-brand">
+        <img src="/media/logo.png" alt={SITE.name} width="1408" height="472" />
+        <p>{SITE.footerAbout}</p>
+        <a class="sf-ig" href={SITE.instagram} target="_blank" rel="noopener noreferrer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
+          </svg>
+          Message us @eat_salora
         </a>
       </div>
+
+      <div>
+        <p class="sf-h">Plans · per day on 21 days</p>
+        <ul class="sf-plans">
+          {
+            CALORIE_OPTIONS.map((o) => {
+              const p = o.prices.find((x) => x.days === 21) ?? o.prices[o.prices.length - 1];
+              return (
+                <li>
+                  <a href={`/plans?option=${o.slug}`}>
+                    <span>
+                      <strong>{o.name}</strong>
+                      <small class="tabular">{o.kcalPerMeal} kcal / meal</small>
+                    </span>
+                    <span class="tabular">Tk {fmt(p.perDay)}</span>
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </div>
+
+      <div>
+        <p class="sf-h">Where we deliver</p>
+        <ul class="sf-routes">
+          {
+            routes.map(([area, zones]) => (
+              <li>
+                <strong>{area}</strong>
+                <span>{zones.join(", ")}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <a class="sf-link-arrow" href="/#delivery">Check your zone →</a>
+      </div>
+
+      <div>
+        <p class="sf-h">Delivery hours</p>
+        <ul class="sf-hours tabular">
+          <li><span>Sun – Fri</span><strong>Open</strong></li>
+          <li><span>Saturday</span><strong class="sf-off">Off</strong></li>
+        </ul>
+        <p class="sf-note">{deliveryWindow}</p>
+        <p class="sf-note">Pause up to {SITE.maxPauses} days, by 8 pm the night before.</p>
+
+        <p class="sf-h" style="margin-top: 1.75rem;">Explore</p>
+        <nav class="sf-links" aria-label="Footer">
+          <a href="/#menu">Menu</a>
+          <a href="/#kitchen">How we cook</a>
+          <a href="/plans">Plans</a>
+          <a href="/calculator">Calculator</a>
+          <a href="/consultation">Book a consultation</a>
+          <a href="/food">Track your calories</a>
+          <a href="/#faq">FAQ</a>
+        </nav>
+      </div>
     </div>
 
-    <div class="footer-bottom">
-      {SITE.notices.map((notice) => <p>{notice}</p>)}
-      <p style="padding-top: 0.5rem; color: rgb(255 255 255 / 0.78);">{SITE.copyright} · Dhaka</p>
+    <!-- Credits -->
+    <div class="sf-credits">
+      <span>© 2026 <a class="sf-copy-link" href="/">Salora</a>. All rights reserved.</span>
+      <p class="sf-love">
+        <span class="sf-love-tag">#codewithlove</span> by{" "}
+        <a href="https://raselparvez.com/" target="_blank" rel="noopener noreferrer">Rasel Parvez</a>
+      </p>
     </div>
   </div>
+
+  <p class="sf-mark" aria-hidden="true">SALORA</p>
 </footer>
+
+<style>
+  .sf {
+    --g: #034d2c;
+    position: relative;
+    overflow: hidden;
+    background: #021f12;
+    color: rgb(255 255 255 / 0.72);
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    padding-top: clamp(3.5rem, 6vw, 5.5rem);
+  }
+  .sf-wrap {
+    position: relative;
+    z-index: 1;
+    width: min(100% - 2.5rem, 1240px);
+    margin-inline: auto;
+  }
+  .sf p,
+  .sf h2,
+  .sf ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sf a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Invite */
+  .sf-invite {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  }
+  .sf-eyebrow {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #a7f3d0;
+  }
+  .sf-invite-title {
+    margin-top: 0.75rem !important;
+    max-width: 16ch;
+    font-size: clamp(2.1rem, 1.4rem + 3vw, 3.75rem);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    color: #fff;
+  }
+  .sf-invite-title em {
+    font-style: normal;
+    color: #a7f3d0;
+  }
+  .sf-invite-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .sf-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 1.6rem;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    transition: transform 0.2s, background-color 0.2s;
+  }
+  .sf-btn:hover {
+    transform: translateY(-2px);
+  }
+  .sf-btn--light {
+    background: #fff;
+    color: #021f12 !important;
+  }
+  .sf-btn--ghost {
+    border: 1px solid rgb(255 255 255 / 0.25);
+    color: #fff !important;
+  }
+  .sf-btn--ghost:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  /* Grid */
+  .sf-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1fr 0.9fr;
+    gap: clamp(2rem, 4vw, 3.5rem);
+    padding-block: clamp(2.5rem, 5vw, 3.75rem);
+  }
+  .sf-brand img {
+    height: 34px;
+    width: auto;
+    filter: brightness(0) invert(1);
+  }
+  .sf-brand p {
+    margin-top: 1.1rem !important;
+    max-width: 34ch;
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+  .sf-ig {
+    margin-top: 1.4rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 1rem;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.06);
+    border: 1px solid rgb(255 255 255 / 0.12);
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #fff !important;
+    transition: background-color 0.2s;
+  }
+  .sf-ig:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+  .sf-h {
+    margin-bottom: 1rem !important;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.45);
+  }
+
+  .sf-plans li a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    transition: padding 0.2s, color 0.2s;
+  }
+  .sf-plans li a:hover {
+    padding-left: 0.35rem;
+    color: #fff;
+  }
+  .sf-plans strong {
+    display: block;
+    font-size: 0.95rem;
+    color: #fff;
+  }
+  .sf-plans small {
+    font-size: 0.76rem;
+  }
+  .sf-plans a > span:last-child {
+    font-weight: 700;
+    color: #a7f3d0;
+  }
+
+  .sf-routes li {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .sf-routes strong {
+    display: block;
+    font-size: 0.95rem;
+    color: #fff;
+  }
+  .sf-routes span {
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+  .sf-link-arrow {
+    display: inline-block;
+    margin-top: 1rem;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #a7f3d0 !important;
+  }
+
+  .sf-hours li {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.45rem 0;
+    font-size: 0.9rem;
+  }
+  .sf-hours strong {
+    color: #4ade80;
+  }
+  .sf-hours .sf-off {
+    color: rgb(255 255 255 / 0.45);
+  }
+  .sf-note {
+    margin-top: 0.6rem !important;
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+  .sf-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.1rem;
+    font-size: 0.9rem;
+  }
+  .sf-links a:hover {
+    color: #fff;
+  }
+
+  /* Bottom credits */
+  .sf-credits {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding-block: 1.35rem 1.85rem;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+    font-size: 0.82rem;
+    color: rgb(255 255 255 / 0.58);
+  }
+  .sf-love {
+    margin-left: auto !important;
+    color: rgb(255 255 255 / 0.78);
+    font-size: 0.82rem;
+  }
+  .sf-love-tag {
+    color: #a7f3d0;
+    font-weight: 600;
+  }
+  .sf-copy-link,
+  .sf-love a {
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .sf-copy-link:hover,
+  .sf-love a:hover {
+    color: #a7f3d0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Giant wordmark */
+  .sf-mark {
+    margin: 0 !important;
+    text-align: center;
+    font-size: clamp(5rem, 22vw, 20rem);
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    line-height: 0.75;
+    color: transparent;
+    background: linear-gradient(180deg, rgb(167 243 208 / 0.16), rgb(167 243 208 / 0));
+    -webkit-background-clip: text;
+    background-clip: text;
+    user-select: none;
+    transform: translateY(8%);
+  }
+
+  @media (max-width: 1000px) {
+    .sf-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 600px) {
+    .sf-wrap {
+      width: min(100% - 1.5rem, 1240px);
+    }
+    .sf-grid {
+      grid-template-columns: 1fr;
+    }
+    .sf-credits {
+      justify-content: space-between;
+    }
+  }
+</style>

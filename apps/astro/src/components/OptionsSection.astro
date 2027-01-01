@@ -1,79 +1,311 @@
 ---
-import { CALORIE_OPTIONS } from "../data/salora";
+import { CALORIE_OPTIONS, SITE } from "../data/salora";
 
 const maxKcal = Math.max(...CALORIE_OPTIONS.map((o) => o.kcalPerMeal));
+const lengths = [3, 7, 21];
+const priceData = JSON.stringify(Object.fromEntries(CALORIE_OPTIONS.map((o) => [o.slug, o.prices])));
+const fmt = (n: number) => n.toLocaleString("en-US");
 ---
 
 <section id="options" class="section">
   <div class="container">
-    <div class="options-header-grid">
+    <div class="head">
       <div>
-        <p class="eyebrow">Four options, one menu</p>
-        <h2 class="section-title" style="margin-top: 0.5rem;">Same dish. Your portion</h2>
-        <p class="lead" style="margin-top: 0.9rem;">
-          Everyone eats the same chef-made dish each day. We weigh the rice, pasta or potato and the protein box by
-          box to fit your calorie target.
+        <span class="eyebrow">Four options, one menu</span>
+        <h2 class="section-title">Same dish. Your portion.</h2>
+        <p class="lead">
+          Everyone eats the same chef-made dish each day. We weigh the rice, pasta or potato and the protein box by box
+          to fit your calorie target.
         </p>
       </div>
-
-      <figure class="options-feature-photo">
-        <img
-          src="/media/dish-charred-chicken-kebab-bowl-with-rice.webp"
-          alt="Charred chicken kebabs, rice, green herb sauce, roasted peppers and lime in a SALORA bowl"
-          width="1122"
-          height="1402"
-          decoding="async"
-        />
-      </figure>
+      <div class="lengths" role="group" aria-label="Plan length" id="opt-days" data-prices={priceData}>
+        {lengths.map((d) => <button type="button" data-days={d} aria-pressed={d === 21 ? "true" : "false"}>{d} days</button>)}
+      </div>
     </div>
 
-    <ul class="vessels-grid">
+    <ul class="options">
       {
-        CALORIE_OPTIONS.map((option, idx) => {
-          const fillPct = Math.round((option.kcalPerMeal / maxKcal) * 84);
-          const best = option.prices.find((p) => p.isFeatured) ?? option.prices[option.prices.length - 1];
+        CALORIE_OPTIONS.map((o) => {
+          const p21 = o.prices.find((p) => p.days === 21) ?? o.prices[o.prices.length - 1]!;
           return (
-            <li class="vessel-card reveal">
-              <h3 class="vessel-name">{option.name}</h3>
-              <div class="vessel-meter" aria-label={`${option.name} meal size ${option.kcalPerMeal} kcal`}>
-                <div class="vessel-fill" style={`height: ${fillPct}%;`}>
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 100 10"
-                    preserveAspectRatio="none"
-                    class="vessel-wave"
-                    style={idx % 2 === 1 ? "transform: scaleX(-1);" : undefined}
-                  >
-                    <path
-                      d="M0 10V6.5C9 3 17 2.2 27 4.2S45 9 57 6.8 77 1 88 2.6 97 5.6 100 5V10Z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                  <p class="vessel-kcal tabular">
-                    {option.kcalPerMeal}
-                    <span class="vessel-kcal-unit">kcal / meal</span>
-                  </p>
-                </div>
+            <li class="option js-option-col" data-slug={o.slug} style={`--size:${(o.kcalPerMeal / maxKcal).toFixed(3)}`}>
+              <div class="stack">
+                <p class="block tabular">
+                  <strong>{o.kcalPerMeal}</strong> kcal / meal
+                </p>
               </div>
-
-              <p class="vessel-tagline">{option.tagline}</p>
-              <p class="vessel-facts tabular">
-                About {option.proteinG} g protein a meal · Fits a day of ~{option.dailyNeedKcal.toLocaleString("en-US")} kcal
-              </p>
-
-              <div class="vessel-price-row">
-                <span class="vessel-price tabular">
-                  Tk {best.perDay.toLocaleString("en-US")}/day
-                  <span style="font-weight: 400; color: var(--color-muted); font-size: 0.78rem;"> (21d)</span>
-                </span>
-                <a class="vessel-link" href={`/plans?option=${option.slug}`}>
-                  Pick {option.name} →
-                </a>
+              <div class="info">
+                <h3>{o.name}</h3>
+                <p class="goal">{o.tagline}</p>
+                <dl class="tabular">
+                  <div><dt>Protein per meal</dt><dd>~{o.proteinG} g</dd></div>
+                  <div><dt>Fits a day of</dt><dd>~{fmt(o.dailyNeedKcal)} kcal</dd></div>
+                </dl>
               </div>
+              <div class="price tabular">
+                <p><strong class="js-perday">Tk {fmt(p21.perDay)}</strong> / day</p>
+                <small class="js-total">Tk {fmt(p21.total)} for 21 days</small>
+              </div>
+              <a class="btn btn--secondary js-opt-link" href={`/plans?option=${o.slug}&days=21`}>Choose {o.name}</a>
             </li>
           );
         })
       }
     </ul>
+
+    <p class="note">
+      Delivery included on every plan. Plans never auto-renew. Brown rice standard, basmati +Tk {SITE.basmatiPerDay}/day.
+      <a href="/calculator">Not sure? Find my option</a>
+    </p>
   </div>
 </section>
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .head > div:first-child {
+    max-width: 660px;
+  }
+  .section-title {
+    margin-top: 0.45rem;
+  }
+  .lead {
+    margin-top: 0.75rem;
+  }
+
+  .lengths {
+    display: flex;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+  }
+  .lengths button {
+    min-height: 44px;
+    padding: 0.4rem 1.2rem;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: none;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+  }
+  .lengths button:hover {
+    color: var(--ink);
+  }
+  .lengths button[aria-pressed="true"] {
+    background: var(--brand);
+    color: var(--white);
+  }
+  .lengths button:focus-visible,
+  .option .btn:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  /* Four portions drawn to scale: block height follows calories */
+  .options {
+    margin-top: 2rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .option {
+    display: flex;
+    flex-direction: column;
+  }
+  .stack {
+    display: flex;
+    align-items: flex-end;
+    height: 250px;
+  }
+  .block {
+    width: 100%;
+    height: calc(var(--size) * 100%);
+    padding: 1rem 1.25rem;
+    border-radius: var(--r-lg);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .block strong {
+    display: block;
+    font-size: clamp(2.25rem, 1.4rem + 2.2vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+  }
+  .option:nth-child(1) .block {
+    background: #d3e9db;
+    color: var(--brand-dark);
+  }
+  .option:nth-child(2) .block {
+    background: #94cdab;
+    color: var(--brand-dark);
+  }
+  .option:nth-child(3) .block {
+    background: #0b6f41;
+    color: var(--white);
+  }
+  .option:nth-child(4) .block {
+    background: var(--brand-dark);
+    color: var(--white);
+  }
+
+  h3 {
+    margin-top: 1.25rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+  .goal {
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  dl {
+    margin-top: 0.9rem;
+    font-size: 0.9rem;
+  }
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block: 0.5rem;
+    border-top: 1px solid var(--line);
+  }
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .price {
+    margin-bottom: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  .price strong {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .price small {
+    display: block;
+    font-size: 0.875rem;
+  }
+  .option .btn {
+    margin-top: auto;
+  }
+  .option .btn:hover {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: var(--white);
+  }
+  .note {
+    margin-top: 1.75rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .note a {
+    font-weight: 700;
+    color: var(--brand);
+    text-underline-offset: 3px;
+  }
+
+  /* Smaller screens: blocks lie down, so width shows the size */
+  @media (max-width: 900px) {
+    .options {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    .option {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.9rem 1rem;
+      padding-block: 1.5rem;
+      border-top: 1px solid var(--line);
+    }
+    .option:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+    .stack {
+      grid-column: 1 / -1;
+      height: auto;
+    }
+    .block {
+      width: calc(var(--size) * 100%);
+      height: auto;
+      display: flex;
+      align-items: baseline;
+      gap: 0.4rem;
+      padding: 0.7rem 1rem;
+      border-radius: var(--r-md);
+      white-space: nowrap;
+    }
+    .block strong {
+      font-size: 2rem;
+    }
+    h3 {
+      margin-top: 0;
+    }
+    dl {
+      margin-top: 0.4rem;
+    }
+    dl div {
+      justify-content: flex-start;
+      padding-block: 0.1rem;
+      border: 0;
+    }
+    .price {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      text-align: right;
+    }
+    .option .btn {
+      grid-column: 1 / -1;
+      margin-top: 0;
+    }
+  }
+  @media (max-width: 640px) {
+    .lengths {
+      width: 100%;
+    }
+    .lengths button {
+      flex: 1;
+    }
+  }
+</style>
+
+<script>
+  const lengths = document.getElementById("opt-days");
+  if (lengths) {
+    const prices = JSON.parse(lengths.dataset.prices ?? "{}") as Record<string, { days: number; total: number; perDay: number }[]>;
+    const fmt = (n: number) => n.toLocaleString("en-US");
+    const buttons = lengths.querySelectorAll<HTMLButtonElement>("button");
+    buttons.forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const days = Number(btn.dataset.days);
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        document.querySelectorAll<HTMLElement>(".js-option-col").forEach((col) => {
+          const p = prices[col.dataset.slug ?? ""]?.find((x) => x.days === days);
+          if (!p) return;
+          col.querySelector(".js-perday")!.textContent = `Tk ${fmt(p.perDay)}`;
+          col.querySelector(".js-total")!.textContent = `Tk ${fmt(p.total)} for ${days} days`;
+          col.querySelector<HTMLAnchorElement>(".js-opt-link")!.href = `/plans?option=${col.dataset.slug}&days=${days}`;
+        });
+      }),
+    );
+  }
+</script>

@@ -5,10 +5,10 @@ import { StaffForm } from "./staff-form";
 
 const ROLE_HELP: Record<string, string> = {
   owner: "Everything, including staff and money",
-  editor: "Website, menu, prices, orders",
-  kitchen: "Kitchen screen: portions, allergies, meal tracker",
-  packing: "Kitchen screen with addresses for packing",
-  delivery: "Kitchen screen with routes, addresses and phone numbers",
+  editor: "Website, menu, prices, orders, kitchen dashboard",
+  kitchen: "No dashboard access",
+  packing: "No dashboard access",
+  delivery: "No dashboard access",
 };
 
 export default async function StaffPage() {

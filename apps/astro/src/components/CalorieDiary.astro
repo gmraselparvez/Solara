@@ -1,0 +1,346 @@
+---
+import { CALORIE_OPTIONS, MENU_DISHES } from "../data/salora";
+const menu = JSON.stringify(MENU_DISHES.map((d) => [d.week, d.day, d.meal, d.name, d.nutrition]));
+---
+
+<section id="diary" class="section" data-menu={menu}>
+  <div class="container">
+    <div class="head">
+      <div>
+        <h2 class="section-title">Your day, all counted</h2>
+        <p class="lead">On a SALORA plan? Choose your option, tick the meals you had, and extras add on top.</p>
+      </div>
+      <div class="plan">
+        <label class="field-label" for="diary-option">My SALORA plan</label>
+        <select id="diary-option" class="select-box">
+          <option value="">I don&apos;t have a plan</option>
+          {CALORIE_OPTIONS.map((o) => <option value={o.slug}>{o.name}</option>)}
+        </select>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div class="day">
+        <div class="day-head">
+          <button id="diary-prev" type="button" aria-label="Previous day">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+          </button>
+          <h3 id="diary-date" aria-live="polite"></h3>
+          <button id="diary-next" type="button" aria-label="Next day">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+          </button>
+        </div>
+        <ul id="diary-list" class="list"></ul>
+        <p id="diary-empty" class="note"></p>
+        <p class="sum tabular"><span>Total</span><strong><span id="diary-total">0</span> kcal</strong></p>
+        <p id="diary-split" class="note tabular"></p>
+      </div>
+
+      <div class="history">
+        <h3>Past days</h3>
+        <ul id="diary-history"></ul>
+        <p id="diary-nohistory" class="note">Days you record will show here with the date and meals.</p>
+        <p class="note">Saved on this phone or computer only. Meals follow the 3-week menu, which may vary slightly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+  }
+  .lead {
+    margin-top: 0.75rem;
+    max-width: 48ch;
+  }
+  .plan {
+    flex: 0 1 260px;
+  }
+  .cols {
+    margin-top: 2.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(2rem, 6vw, 5.5rem);
+  }
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .day-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .day-head button,
+  .list :global(.x) {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--brand-tint);
+    color: var(--brand);
+    cursor: pointer;
+  }
+  .day-head button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .list :global(.x) {
+    background: none;
+    color: var(--muted);
+    font-size: 1.4rem;
+  }
+  button:focus-visible,
+  .list :global(:focus-visible),
+  .history :global(button:focus-visible) {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .list :global(li) {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-height: 64px;
+    border-top: 1px solid var(--line);
+  }
+  .list :global(label) {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding-block: 0.6rem;
+    cursor: pointer;
+  }
+  .list :global(input) {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    accent-color: var(--brand);
+  }
+  .list :global(.name) {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .list :global(small) {
+    display: block;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .list :global(b) {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .sum {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+    padding-top: 1rem;
+    border-top: 2px solid var(--ink);
+    font-weight: 700;
+  }
+  .sum strong {
+    font-size: 1.75rem;
+    letter-spacing: -0.03em;
+    color: var(--brand);
+  }
+  .note {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .note:empty {
+    display: none;
+  }
+  .history ul {
+    margin-top: 0.75rem;
+  }
+  .history :global(li button) {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.1rem 1rem;
+    padding: 0.85rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    text-align: left;
+    cursor: pointer;
+  }
+  .history :global(li button strong) {
+    font-weight: 700;
+  }
+  .history :global(li button small) {
+    grid-column: 1 / -1;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  @media (max-width: 860px) {
+    .cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .plan {
+      flex-basis: 100%;
+    }
+  }
+</style>
+
+<script>
+  import { addDays, dhakaToday, formatDay, rotationWeek, weekday } from "@salora/core/dates";
+  import { MENU_ROTATION } from "../data/menu-rotation";
+
+  type Entry = { name: string; kcal: number };
+  type Day = { lunch?: Entry; dinner?: Entry; extras: Entry[] };
+  type MenuRow = [number, string, "lunch" | "dinner", string, Record<string, [number, number]>];
+
+  const KEY = "salora-diary";
+  const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const menu = JSON.parse($("diary").dataset.menu!) as MenuRow[];
+  const select = $<HTMLSelectElement>("diary-option");
+  const fmt = (n: number) => n.toLocaleString("en-US");
+
+  let store: { option: string; days: Record<string, Day> } = { option: "", days: {} };
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    if (saved?.days) store = saved;
+  } catch {
+    /* storage blocked or unreadable: start empty */
+  }
+  const today = dhakaToday();
+  let date = today;
+
+  const dayOf = (d: string): Day => store.days[d] ?? { extras: [] };
+  const salora = (d: Day) => (d.lunch?.kcal ?? 0) + (d.dinner?.kcal ?? 0);
+  const extra = (d: Day) => d.extras.reduce((s, e) => s + e.kcal, 0);
+
+  function update(change: (d: Day) => void) {
+    const d = dayOf(date);
+    change(d);
+    if (d.lunch || d.dinner || d.extras.length) store.days[date] = d;
+    else delete store.days[date];
+    save();
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(store));
+    } catch {
+      /* still works until the page closes */
+    }
+    render();
+  }
+
+  function text(tag: string, content: string, cls = "") {
+    const el = document.createElement(tag);
+    el.textContent = content;
+    if (cls) el.className = cls;
+    return el;
+  }
+  function nameCell(name: string, sub: string) {
+    const el = text("span", name, "name");
+    el.prepend(text("small", sub));
+    return el;
+  }
+
+  function render() {
+    const d = dayOf(date);
+    const list = $("diary-list");
+    list.replaceChildren();
+    $("diary-date").textContent = date === today ? `Today, ${formatDay(date)}` : formatDay(date);
+    $<HTMLButtonElement>("diary-next").disabled = date >= today;
+
+    const week = rotationWeek(date, MENU_ROTATION.start, MENU_ROTATION.weeks);
+    const dayName = DAYS[weekday(date)];
+    for (const meal of ["lunch", "dinner"] as const) {
+      const row = menu.find((m) => m[0] === week && m[1] === dayName && m[2] === meal);
+      // A meal already recorded keeps the calories it was recorded with
+      const entry = d[meal] ?? (store.option && row ? { name: row[3], kcal: row[4][store.option]![0] } : null);
+      if (!entry) continue;
+      const li = document.createElement("li");
+      const label = document.createElement("label");
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = Boolean(d[meal]);
+      box.addEventListener("change", () => {
+        update((x) => {
+          if (box.checked) x[meal] = entry;
+          else delete x[meal];
+        });
+        list.querySelectorAll<HTMLInputElement>("input").forEach((i) => i.dataset.meal === meal && i.focus());
+      });
+      box.dataset.meal = meal;
+      label.append(box, nameCell(entry.name, `SALORA ${meal}`), text("b", `${fmt(entry.kcal)} kcal`, "tabular"));
+      li.append(label);
+      list.append(li);
+    }
+    d.extras.forEach((e, i) => {
+      const li = document.createElement("li");
+      const x = text("button", "×", "x") as HTMLButtonElement;
+      x.type = "button";
+      x.setAttribute("aria-label", `Remove ${e.name}`);
+      x.addEventListener("click", () => update((day) => day.extras.splice(i, 1)));
+      li.append(nameCell(e.name, "Extra"), text("b", `${fmt(e.kcal)} kcal`, "tabular"), x);
+      list.append(li);
+    });
+
+    $("diary-empty").textContent =
+      store.option && !dayName
+        ? "No SALORA delivery on Saturdays."
+        : list.children.length
+          ? ""
+          : "Nothing recorded yet. Add food to the bowl above and save it here.";
+    $("diary-total").textContent = fmt(salora(d) + extra(d));
+    $("diary-split").textContent =
+      salora(d) && extra(d) ? `${fmt(salora(d))} kcal from SALORA, ${fmt(extra(d))} kcal extra` : "";
+
+    const past = Object.keys(store.days).filter((k) => k !== date).sort().reverse().slice(0, 21);
+    $("diary-nohistory").hidden = past.length > 0;
+    $("diary-history").replaceChildren(
+      ...past.map((k) => {
+        const p = store.days[k]!;
+        const li = document.createElement("li");
+        const b = document.createElement("button");
+        b.type = "button";
+        b.append(
+          text("strong", formatDay(k)),
+          text("strong", `${fmt(salora(p) + extra(p))} kcal`, "tabular"),
+          text("small", [p.lunch, p.dinner, ...p.extras].filter(Boolean).map((e) => e!.name).join(", ")),
+        );
+        b.addEventListener("click", () => go(k));
+        li.append(b);
+        return li;
+      }),
+    );
+    document.dispatchEvent(new CustomEvent("diary:date", { detail: date === today ? "today" : formatDay(date) }));
+  }
+  function go(d: string) {
+    date = d;
+    render();
+  }
+
+  select.value = store.option;
+  select.addEventListener("change", () => {
+    store.option = select.value;
+    save();
+  });
+  $("diary-prev").addEventListener("click", () => go(addDays(date, -1)));
+  $("diary-next").addEventListener("click", () => go(addDays(date, 1)));
+  document.addEventListener("diary:add", (e) => {
+    const foods = (e as CustomEvent<Entry[]>).detail;
+    update((d) => d.extras.push(...foods));
+  });
+  render();
+</script>

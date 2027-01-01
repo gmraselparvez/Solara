@@ -439,3 +439,26 @@ export function dishThumb(name: string): string | null {
   if (n.includes("lemon garlic chicken")) return "/media/dish-umami-chicken-vegetable-rice-bowl.webp";
   return null;
 }
+
+/** Shown on /consultation. Fill in the real details; empty fields show "Profile coming soon". */
+export const NUTRITIONIST = { name: "", credentials: "", bio: "", photo: "" };
+
+/**
+ * Reels for "How we prep". With a video file (in public/media, sound removed) the reel plays by itself.
+ * Without one, its Instagram cover is shown and it opens on Instagram.
+ */
+export const PREP_REELS: { url: string; title: string; video?: string; poster?: string }[] = [
+  {
+    url: "https://www.instagram.com/reel/Dg9pu9KNSLN/",
+    title: "Velvet Garden Delight",
+    video: "/media/reel-velvet-garden.mp4",
+    poster: "/media/reel-velvet-garden.jpg",
+  },
+  { url: "https://www.instagram.com/reel/DgsMoS0CddT/", title: "Pre-sale lunch and dinner" },
+  {
+    url: "https://www.instagram.com/reel/DgPyuMJTY4x/",
+    title: "Chicken Kabab Harvest Bowl",
+    video: "/media/reel-kabab-bowl.mp4",
+    poster: "/media/reel-kabab-bowl.jpg",
+  },
+];

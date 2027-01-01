@@ -1,84 +1,317 @@
 ---
-import { HYPED_DISHES, STEPS } from "../data/salora";
+import { CALORIE_OPTIONS, HYPED_DISHES, STEPS } from "../data/salora";
+
+const questions = ["Sex", "Age", "Height", "Weight", "Activity", "Goal"];
+const lengths = CALORIE_OPTIONS[0]!.prices.map((p) => p.days);
 ---
 
-<section id="hyped" class="section section--deep">
-  <div class="container">
-    <div class="gallery-top">
-      <div class="section-header" style="margin-bottom: 0;">
-        <p class="eyebrow">Signature bowls</p>
-        <h2 class="section-title">Our most hyped items</h2>
-        <p class="lead">Real bowls cooked in our Dhaka kitchen, shown with exact weighed calories and protein.</p>
-      </div>
-
-      <div class="gallery-controls">
-        <button id="hyped-prev" type="button" class="icon-btn" aria-label="Scroll dishes left">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </button>
-        <button id="hyped-next" type="button" class="icon-btn" aria-label="Scroll dishes right">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </button>
-      </div>
+<section id="hyped" class="section">
+  <div class="container head">
+    <div>
+      <span class="eyebrow">Signature bowls</span>
+      <h2 class="section-title">Our most hyped items</h2>
+      <p class="lead">Real bowls cooked in our Dhaka kitchen, shown with weighed calories and protein.</p>
     </div>
-
-    <div id="hyped-track" class="hyped-track" tabindex="0" aria-label="Most hyped SALORA bowls">
-      {
-        HYPED_DISHES.map((dish) => (
-          <article class="hyped-card">
-            <img src={dish.image} alt={dish.alt} width="1122" height="1402" decoding="async" />
-            <div class="hyped-overlay">
-              <h3 class="hyped-name">{dish.name}</h3>
-              <div class="hyped-meta tabular">
-                <span class="pill-tag">{dish.optionLabel}</span>
-                {dish.kcal !== undefined && dish.protein !== undefined ? (
-                  <span>
-                    {dish.kcal} kcal · {dish.protein} g protein
-                  </span>
-                ) : null}
-              </div>
-            </div>
-          </article>
-        ))
-      }
+    <div class="arrows">
+      <button id="hyped-prev" type="button" aria-label="Previous bowls" disabled>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+      </button>
+      <button id="hyped-next" type="button" aria-label="Next bowls">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </button>
     </div>
   </div>
+
+  <ul id="hyped-track" class="track" tabindex="0" aria-label="Most popular SALORA bowls">
+    {
+      HYPED_DISHES.map((dish) => (
+        <li class="bowl">
+          <div class="bowl-photo">
+            <img src={dish.image} alt={dish.alt} width="1122" height="1402" loading="lazy" decoding="async" />
+          </div>
+          <h3>{dish.name}</h3>
+          <p class="tabular">
+            {dish.kcal !== undefined && dish.protein !== undefined ? (
+              <><strong>{dish.kcal} kcal</strong>, {dish.protein} g protein in {dish.optionLabel}</>
+            ) : (
+              <>Shown in the {dish.optionLabel} portion</>
+            )}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
 </section>
 
-<section id="how" class="section">
+<section id="how" class="section section--surface">
   <div class="container">
     <div class="section-header">
-      <p class="eyebrow">Simple weekly rhythm</p>
-      <h2 class="section-title">How it works</h2>
+      <h2 class="section-title how-title">How it works</h2>
     </div>
 
-    <ol class="steps-grid">
-      {
-        STEPS.map((item) => (
-          <li class="step-card reveal">
-            <p class="step-num tabular">{item.step}</p>
-            <h3 class="step-title">{item.title}</h3>
-            <p class="step-body">{item.body}</p>
-          </li>
-        ))
-      }
+    <ol class="steps">
+      <li>
+        <div class="step-visual step-visual--questions" aria-hidden="true">
+          {questions.map((q) => <span>{q}</span>)}
+        </div>
+        <h3><span class="step-num">1</span>{STEPS[0].title}</h3>
+        <p>{STEPS[0].body}</p>
+      </li>
+      <li>
+        <div class="step-visual step-visual--days tabular" aria-hidden="true">
+          {lengths.map((n) => (
+            <div>
+              <b>{n}</b>
+              <span class="days">{Array.from({ length: n }, () => <i />)}</span>
+            </div>
+          ))}
+        </div>
+        <h3><span class="step-num">2</span>{STEPS[1].title}</h3>
+        <p>{STEPS[1].body}</p>
+      </li>
+      <li>
+        <div class="step-visual">
+          <img src="/media/packaging.jpg" alt="Lidded SALORA bowls and a sealed bottle of green dressing, ready for delivery" width="1200" height="1500" loading="lazy" decoding="async" />
+        </div>
+        <h3><span class="step-num">3</span>{STEPS[2].title}</h3>
+        <p>{STEPS[2].body}</p>
+      </li>
     </ol>
   </div>
 </section>
 
+<style>
+  .section-title {
+    margin-top: 0.45rem;
+  }
+  .how-title {
+    margin-top: 0;
+  }
+
+  /* Bowls */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .head .lead {
+    margin-top: 0.75rem;
+  }
+  .arrows {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .arrows button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--brand);
+    color: var(--white);
+    cursor: pointer;
+    transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+  }
+  .arrows button:hover {
+    background: var(--brand-hover);
+  }
+  .arrows button:disabled {
+    background: var(--surface);
+    color: #9aa39e;
+    cursor: default;
+  }
+  .arrows button:focus-visible,
+  .track:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+  }
+  /* Starts on the page grid, runs off the right edge */
+  .track {
+    --edge: max(1.25rem, calc((100vw - var(--container-max)) / 2));
+    margin-top: 2.25rem;
+    display: flex;
+    gap: 1.25rem;
+    padding-inline: var(--edge);
+    scroll-padding-inline: var(--edge);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+  .bowl {
+    flex: 0 0 clamp(240px, 25vw, 320px);
+    scroll-snap-align: start;
+  }
+  .bowl-photo {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 24px;
+    background: var(--surface);
+  }
+  .bowl-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease);
+  }
+  .bowl:hover img {
+    transform: scale(1.03);
+  }
+  .bowl h3 {
+    margin-top: 1rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .bowl p {
+    margin-top: 0.3rem;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .bowl p strong {
+    font-weight: 700;
+    color: var(--brand);
+  }
+
+  /* Steps */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+  .step-visual {
+    height: 230px;
+    overflow: hidden;
+    border-radius: 24px;
+    background: var(--white);
+  }
+  .step-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 62%;
+  }
+  .step-visual--questions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    padding: 1.25rem;
+  }
+  .step-visual--questions span {
+    display: flex;
+    align-items: center;
+    padding-inline: 1rem;
+    border-radius: var(--r-sm);
+    background: var(--brand-tint);
+    font-weight: 700;
+    color: var(--brand);
+  }
+  .step-visual--days {
+    display: grid;
+    align-content: center;
+    gap: 1.1rem;
+    padding: 1.25rem 1.5rem;
+  }
+  .step-visual--days div {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .step-visual--days b {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+    max-width: 230px;
+  }
+  .days i {
+    height: 17px;
+    border-radius: 5px;
+    background: var(--brand);
+  }
+  .steps h3 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .step-num {
+    color: var(--brand);
+  }
+  .steps p {
+    margin-top: 0.4rem;
+    font-size: 0.95rem;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 860px) {
+    .steps {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.25rem;
+    }
+    .step-visual {
+      height: 200px;
+    }
+  }
+  @media (max-width: 640px) {
+    .track {
+      --edge: 0.75rem;
+      margin-top: 1.5rem;
+      gap: 0.85rem;
+    }
+    .bowl {
+      flex-basis: 70vw;
+    }
+    .arrows {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bowl-photo img,
+    .arrows button {
+      transition: none;
+    }
+    .bowl:hover img {
+      transform: none;
+    }
+  }
+</style>
+
 <script>
   const track = document.getElementById("hyped-track");
-  const prevBtn = document.getElementById("hyped-prev");
-  const nextBtn = document.getElementById("hyped-next");
-  if (track && prevBtn && nextBtn) {
-    prevBtn.addEventListener("click", () => {
-      track.scrollBy({ left: -324, behavior: "smooth" });
-    });
-    nextBtn.addEventListener("click", () => {
-      track.scrollBy({ left: 324, behavior: "smooth" });
-    });
+  const prev = document.getElementById("hyped-prev") as HTMLButtonElement | null;
+  const next = document.getElementById("hyped-next") as HTMLButtonElement | null;
+  if (track && prev && next) {
+    const move = (direction: number) => {
+      const card = track.querySelector<HTMLElement>("li");
+      const step = (card?.offsetWidth ?? 300) + 20;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      track.scrollBy({ left: direction * step * 2, behavior: reduced ? "auto" : "smooth" });
+    };
+    const sync = () => {
+      prev.disabled = track.scrollLeft < 8;
+      next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
+    };
+    prev.addEventListener("click", () => move(-1));
+    next.addEventListener("click", () => move(1));
+    track.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    sync();
   }
 </script>

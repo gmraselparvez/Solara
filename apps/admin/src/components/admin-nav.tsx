@@ -7,11 +7,10 @@ import { signOutAction } from "@/actions/auth";
 
 type Role = "owner" | "editor" | "kitchen" | "packing" | "delivery";
 const EDITORS: Role[] = ["owner", "editor"];
-const EVERYONE: Role[] = ["owner", "editor", "kitchen", "packing", "delivery"];
 
 const SECTIONS: { title: string; items: { href: string; label: string; roles: Role[] }[] }[] = [
   { title: "Today", items: [
-    { href: "/kitchen", label: "Kitchen", roles: EVERYONE },
+    { href: "/kitchen", label: "Kitchen", roles: EDITORS },
     { href: "/orders", label: "Orders", roles: EDITORS },
     { href: "/sales", label: "Sales", roles: EDITORS },
   ] },
@@ -38,7 +37,7 @@ export function AdminNav({ name, role }: { name: string; role: Role }) {
 
   return (
     <SideNav
-      header={<SideNavHeading heading="SALORA" subheading="Dashboard" headingHref={EDITORS.includes(role) ? "/" : "/kitchen"} />}
+      header={<SideNavHeading heading="SALORA" subheading="Dashboard" headingHref="/" />}
       footer={
         <div className="space-y-2 p-2 text-small">
           <p className="truncate font-semibold text-ink">{name}</p>

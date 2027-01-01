@@ -1,0 +1,142 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { CALORIE_OPTIONS, NUTRITIONIST, SITE } from "../data/salora";
+---
+
+<BaseLayout
+  title={`Book a consultation · ${SITE.name}`}
+  description="Talk to the SALORA nutritionist before you choose a meal plan."
+  currentPath="/consultation"
+>
+  <section class="page-hero">
+    <div class="container">
+      <h1 class="display-title">Talk to our nutritionist</h1>
+      <p class="lead intro">
+        Pregnant, breastfeeding, managing a medical condition, or just not sure which plan fits? Ask before you order.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container two-col-app">
+      <form id="consult-form" class="panel-card form-grid" novalidate>
+        <h2>Request a consultation</h2>
+        <div>
+          <label class="field-label" for="c-name">Your name</label>
+          <input id="c-name" class="input-box" type="text" autocomplete="name" maxlength="60" />
+        </div>
+        <div>
+          <label class="field-label" for="c-plan">Plan you are thinking about</label>
+          <select id="c-plan" class="select-box">
+            <option>Not sure yet</option>
+            {CALORIE_OPTIONS.map((o) => <option>{o.name} ({o.kcalPerMeal} kcal per meal)</option>)}
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="c-time">Best day and time to reach you</label>
+          <input id="c-time" class="input-box" type="text" maxlength="80" placeholder="For example, Sunday after 6 pm" />
+        </div>
+        <div>
+          <label class="field-label" for="c-note">What would you like to ask? (optional)</label>
+          <textarea id="c-note" class="input-box" rows="4" maxlength="500"></textarea>
+        </div>
+        <button class="btn btn--primary btn--lg" type="submit">Copy my request</button>
+        <div id="c-done" role="status" hidden>
+          <p id="c-status"></p>
+          <pre id="c-text"></pre>
+          <a class="btn btn--secondary" href={SITE.instagram} target="_blank" rel="noopener noreferrer">Open @eat_salora on Instagram</a>
+        </div>
+        <p class="fine">Nothing is sent from this page. Your request is only shared when you paste it into a message to SALORA.</p>
+      </form>
+
+      <aside class="profile">
+        <div class="photo">
+          {
+            NUTRITIONIST.photo ? (
+              <img src={NUTRITIONIST.photo} alt={NUTRITIONIST.name} loading="lazy" />
+            ) : (
+              <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c.6-4.4 3.800-6.500 8-6.500s7.400 2.100 8 6.500" /></svg>
+            )
+          }
+        </div>
+        <h2>{NUTRITIONIST.name || "Our nutritionist"}</h2>
+        {NUTRITIONIST.credentials && <p class="creds">{NUTRITIONIST.credentials}</p>}
+        <p class="bio">{NUTRITIONIST.bio || "Profile coming soon."}</p>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro {
+    margin-top: 0.85rem;
+    max-width: 56ch;
+  }
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  textarea {
+    resize: vertical;
+    font: inherit;
+  }
+  pre {
+    margin: 0.75rem 0 1rem;
+    padding: 1rem;
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    font: inherit;
+    font-size: 0.92rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .fine {
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  .photo {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    margin-bottom: 1.25rem;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    background: var(--brand-tint);
+    color: var(--brand);
+  }
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .creds {
+    margin-top: 0.25rem;
+    font-weight: 600;
+    color: var(--brand);
+  }
+  .bio {
+    margin-top: 0.5rem;
+    color: var(--muted);
+  }
+</style>
+
+<script>
+  const val = (id: string) => (document.getElementById(id) as HTMLInputElement).value.trim();
+  document.getElementById("consult-form")!.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = [
+      "Hi SALORA, I would like to book a nutritionist consultation.",
+      val("c-name") && `Name: ${val("c-name")}`,
+      `Plan: ${val("c-plan")}`,
+      val("c-time") && `Best time: ${val("c-time")}`,
+      val("c-note") && `Question: ${val("c-note")}`,
+    ].filter(Boolean).join("\n");
+    const copied = await navigator.clipboard.writeText(text).then(() => true, () => false);
+    document.getElementById("c-text")!.textContent = text;
+    document.getElementById("c-status")!.textContent = copied
+      ? "Copied. Paste it into a message to SALORA on Instagram."
+      : "Copy this text and send it to SALORA on Instagram.";
+    document.getElementById("c-done")!.hidden = false;
+  });
+</script>

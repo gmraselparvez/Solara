@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { ZodError } from "zod";
 import * as orders from "@salora/cms/orders";
 import type { StaffRole } from "@salora/database/types";
-import { requireRole, ALL_STAFF, CONTENT_ROLES, OWNER_ONLY } from "@/lib/auth";
+import { requireRole, CONTENT_ROLES, OWNER_ONLY } from "@/lib/auth";
 
 type Result = { ok: true } | { ok: false; error: string };
 
@@ -30,17 +30,17 @@ export async function cancelOrderAction(id: string) {
   return run(CONTENT_ROLES, ["/orders", "/sales", "/kitchen"], (db) => orders.cancelSubscription(db, id));
 }
 
-/** Any staff member, so the delivery person can record the cash on the spot. */
+/** Owners and editors record cash collected at the first delivery. */
 export async function setCashReceivedAction(subscriptionId: string, received: boolean) {
-  return run(ALL_STAFF, ["/kitchen", "/orders", "/sales"], (db) => orders.setCashReceived(db, subscriptionId, received));
+  return run(CONTENT_ROLES, ["/kitchen", "/orders", "/sales"], (db) => orders.setCashReceived(db, subscriptionId, received));
 }
 
 export async function setDeliveredAction(dayId: string, delivered: boolean) {
-  return run(ALL_STAFF, ["/kitchen"], (db) => orders.setDayDelivered(db, dayId, delivered));
+  return run(CONTENT_ROLES, ["/kitchen"], (db) => orders.setDayDelivered(db, dayId, delivered));
 }
 
 export async function setKitchenStageAction(date: string, meal: "lunch" | "dinner", stage: orders.KitchenStage) {
-  return run(ALL_STAFF, ["/kitchen"], (db) => orders.setKitchenStage(db, date, meal, stage));
+  return run(CONTENT_ROLES, ["/kitchen"], (db) => orders.setKitchenStage(db, date, meal, stage));
 }
 
 export async function setStaffRoleAction(email: string, role: orders.StaffRoleKey | null) {

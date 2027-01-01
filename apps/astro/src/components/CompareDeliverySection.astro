@@ -1,148 +1,452 @@
 ---
-import { COMPARE_ROWS, DELIVERY_AREAS, PACKAGING_BULLETS } from "../data/salora";
+import { COMPARE_ROWS, DELIVERY_AREAS, PACKAGING_BULLETS, SITE } from "../data/salora";
+
+const columns = [
+  { key: "brand", label: "SALORA" },
+  { key: "cook", label: "Cooking yourself" },
+  { key: "apps", label: "Food apps" },
+] as const;
+
+const verdict = (text: string) => (/^(yes|always)/i.test(text) ? "yes" : /^no\b/i.test(text) ? "no" : "maybe");
+
+// "Route C · Uttara" → "Uttara", with its zones
+const zones = Object.entries(
+  DELIVERY_AREAS.reduce<Record<string, string[]>>((acc, a) => {
+    const key = a.route.split(" · ")[1] ?? a.route;
+    (acc[key] ??= []).push(a.name);
+    return acc;
+  }, {}),
+);
+const windows = [
+  { meal: "Lunch", time: "12:00–1:30 pm" },
+  { meal: "Dinner", time: "7:00–8:30 pm" },
+];
 ---
 
-<section id="compare" class="section section--cream">
+<section id="compare" class="section section--sand">
   <div class="container">
     <div class="section-header">
       <p class="eyebrow">Why SALORA</p>
       <h2 class="section-title">Why not just cook, or order in?</h2>
     </div>
 
-    <div class="compare-wrap reveal">
-      <table class="compare-table">
-        <thead>
-          <tr>
-            <th scope="col">What matters day to day</th>
-            <th scope="col" class="is-brand">SALORA</th>
-            <th scope="col">Cooking yourself</th>
-            <th scope="col">Food apps</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            COMPARE_ROWS.map((row) => (
-              <tr>
-                <td>{row.label}</td>
-                <td class="is-brand">{row.brand}</td>
-                <td>{row.cook}</td>
-                <td>{row.apps}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
-    <p style="margin-top: 0.9rem; font-size: 0.8rem; color: var(--color-muted);">
-      A general comparison, not a claim about any specific restaurant or delivery app.
-    </p>
+    <table class="versus" role="table">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th scope="col" role="columnheader" class="versus-topic"><span>What matters day to day</span></th>
+          {columns.map((c) => <th scope="col" role="columnheader" class:list={[c.key === "brand" && "is-brand"]}>{c.label}</th>)}
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {
+          COMPARE_ROWS.map((row) => (
+            <tr role="row">
+              <th scope="row" role="rowheader" class="versus-topic">{row.label}</th>
+              {columns.map((c) => {
+                const v = verdict(row[c.key]);
+                return (
+                  <td role="cell" class:list={[c.key === "brand" && "is-brand", `is-${v}`]}>
+                    <span class="answer">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d={v === "yes" ? "M5 12.5l4.5 4.5L19 7.5" : v === "no" ? "M7 7l10 10M17 7L7 17" : "M6 12h12"} />
+                      </svg>
+                      {row[c.key]}
+                    </span>
+                  </td>
+                );
+              })}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p class="fine">A general comparison, not a claim about any specific restaurant or delivery app.</p>
   </div>
 </section>
 
 <section id="delivery" class="section">
-  <div class="container film-grid">
+  <div class="container delivery">
+    <div class="delivery-photo">
+      <img
+        src="/media/salora-chicken-bowl.webp"
+        alt="SALORA spiced chicken bowl with yellow rice, cucumber and peppers, beside its labelled lid"
+        width="1013"
+        height="1800"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+
     <div>
       <p class="eyebrow">Delivered in Dhaka</p>
-      <h2 class="section-title" style="margin-top: 0.5rem;">Packed so it travels well</h2>
-      <p class="lead" style="margin-top: 0.9rem;">
+      <h2 class="section-title">Packed so it travels well</h2>
+      <p class="lead">
         Lunch and dinner arrive in two separate deliveries, each box labelled with your option and exact macros.
       </p>
 
-      <ul class="bullet-list">
+      <dl class="windows">
         {
-          PACKAGING_BULLETS.map((text) => (
-            <li class="bullet-item">
-              <span class="bullet-dot" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <path d="M5 12l5 5L20 7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </span>
-              <span>{text}</span>
-            </li>
+          windows.map((w) => (
+            <div>
+              <dt>{w.meal}</dt>
+              <dd class="tabular">{w.time}</dd>
+            </div>
           ))
         }
+      </dl>
+
+      <ul class="packed">
+        {PACKAGING_BULLETS.slice(0, 3).map((text) => <li>{text}</li>)}
       </ul>
 
-      <div class="area-checker">
-        <label for="area-filter" style="display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 0.5rem;">
-          Check your Dhaka delivery zone
-        </label>
-        <input
-          id="area-filter"
-          type="search"
-          class="area-search"
-          placeholder="Type e.g. Uttara, Mirpur, Gulshan, Banani..."
-          autocomplete="off"
-        />
-
-        <div id="area-pills" class="area-pills">
+      <div class="zones">
+        <label for="area-filter">Do we deliver to you?</label>
+        <input id="area-filter" type="search" placeholder="Type your area, e.g. Mirpur 11" autocomplete="off" aria-describedby="area-result" />
+        <p id="area-result" class="zones-result" role="status" data-instagram={SITE.instagram}>
+          We cover these 12 zones, Sunday to Friday.
+        </p>
+        <dl class="zones-list">
           {
-            DELIVERY_AREAS.map((area, i) => (
-              <button
-                type="button"
-                class:list={["area-pill js-area-pill", i === 0 && "is-selected"]}
-                data-name={area.name}
-                data-route={area.route}
-                data-window={area.window}
-              >
-                {area.name}
-              </button>
+            zones.map(([area, names]) => (
+              <div>
+                <dt>{area}</dt>
+                <dd>
+                  {names.map((n) => (
+                    <span class="zone js-zone" data-name={n}>{n}</span>
+                  ))}
+                </dd>
+              </div>
             ))
           }
-        </div>
-
-        <p id="area-result" class="area-result">
-          ✓ <strong>{DELIVERY_AREAS[0].name}</strong> is covered ({DELIVERY_AREAS[0].route}) — {DELIVERY_AREAS[0].window}.
-        </p>
+        </dl>
       </div>
-    </div>
-
-    <div class="packaging-photo">
-      <img
-        src="/media/packaging-bowls-and-bottle.webp"
-        alt="A SALORA chicken salad bowl, a lidded bowl with the SALORA sticker and a sealed bottle of green dressing"
-        width="1122"
-        height="1402"
-        decoding="async"
-      />
     </div>
   </div>
 </section>
 
-<script>
-  const areaInput = document.getElementById("area-filter") as HTMLInputElement | null;
-  const areaPills = document.querySelectorAll<HTMLButtonElement>(".js-area-pill");
-  const areaResult = document.getElementById("area-result");
+<style>
+  .fine {
+    margin-top: 1.25rem;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
 
-  function selectArea(pill: HTMLButtonElement) {
-    areaPills.forEach((p) => p.classList.remove("is-selected"));
-    pill.classList.add("is-selected");
-    if (areaResult) {
-      areaResult.innerHTML = `✓ <strong>${pill.dataset.name}</strong> is covered (${pill.dataset.route}) — ${pill.dataset.window}.`;
+  /* Comparison */
+  .versus {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    text-align: left;
+  }
+  .versus th,
+  .versus td {
+    padding: 1.15rem 1.5rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.95rem;
+    vertical-align: middle;
+  }
+  .versus thead th {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .versus .versus-topic {
+    width: 34%;
+    padding-left: 0;
+    font-weight: 700;
+  }
+  .versus thead .versus-topic {
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+  .versus td {
+    color: var(--muted);
+  }
+  .versus .is-brand {
+    background: var(--brand);
+    border-color: rgb(255 255 255 / 0.16);
+    color: var(--white);
+    font-weight: 700;
+  }
+  .versus thead .is-brand {
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    font-size: 1.25rem;
+  }
+  .versus tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  .versus tbody tr:last-child .is-brand {
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
+  }
+  .answer {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .answer svg {
+    flex-shrink: 0;
+  }
+  td.is-yes:not(.is-brand) svg {
+    color: var(--brand);
+  }
+
+  /* Delivery */
+  .delivery {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+  .delivery-photo {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+  }
+  .delivery-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .delivery .section-title {
+    margin-top: 0.45rem;
+  }
+  .delivery .lead {
+    margin-top: 0.85rem;
+  }
+  .windows {
+    margin-top: 1.75rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-block: 1px solid var(--line);
+  }
+  .windows div {
+    padding: 1.1rem 0;
+  }
+  .windows div + div {
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--line);
+  }
+  .windows dt {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .windows dd {
+    font-size: clamp(1.15rem, 0.95rem + 0.9vw, 1.5rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--brand);
+  }
+  .packed {
+    margin-top: 1.25rem;
+    display: grid;
+    gap: 0.5rem;
+    padding-left: 1.1rem;
+    list-style: disc;
+    font-size: 0.95rem;
+  }
+  .packed li::marker {
+    color: var(--brand);
+  }
+  .zones {
+    margin-top: 1.75rem;
+    padding: 1.5rem;
+    border-radius: var(--r-lg);
+    background: var(--surface);
+  }
+  .zones label {
+    display: block;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .zones input {
+    margin-top: 0.75rem;
+    width: 100%;
+    min-height: 50px;
+    padding: 0.6rem 1rem;
+    border: 1px solid #8a938e;
+    border-radius: var(--r-sm);
+    background: var(--white);
+  }
+  .zones input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  .zones input:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+  .zones-result {
+    margin-top: 0.75rem;
+    min-height: 3em;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .zones-result.is-found {
+    color: var(--brand);
+  }
+  .zones-result.is-missing {
+    color: var(--ink);
+  }
+  .zones-list {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .zones-list div {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    font-size: 0.875rem;
+  }
+  .zones-list dt {
+    font-weight: 700;
+  }
+  .zones-list dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.9rem;
+  }
+  .zone {
+    transition: opacity 0.18s var(--ease);
+  }
+  .zone.is-dim {
+    opacity: 0.4;
+  }
+  .zone.is-match {
+    font-weight: 700;
+    color: var(--brand);
+  }
+
+  @media (max-width: 900px) {
+    .delivery {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .delivery-photo {
+      aspect-ratio: 5 / 4;
     }
   }
 
-  areaPills.forEach((pill) => pill.addEventListener("click", () => selectArea(pill)));
+  /* Phones: each topic becomes a heading above its three answers, no sideways scrolling */
+  @media (max-width: 720px) {
+    .versus,
+    .versus thead,
+    .versus tbody {
+      display: block;
+    }
+    .versus tr {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr;
+    }
+    .versus thead .versus-topic {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .versus thead th,
+    .versus thead .is-brand {
+      display: flex;
+      align-items: center;
+      padding: 0.75rem;
+      border: 0;
+      font-size: 0.875rem;
+      line-height: 1.25;
+    }
+    .versus thead .is-brand {
+      border-radius: var(--r-sm);
+    }
+    .versus tbody .versus-topic {
+      grid-column: 1 / -1;
+      width: auto;
+      padding: 1.1rem 0 0.5rem;
+      border: 0;
+      font-size: 1rem;
+    }
+    .versus td {
+      padding: 0.7rem 0.75rem;
+      border: 0;
+      font-size: 0.875rem;
+      line-height: 1.35;
+    }
+    .versus tbody .is-brand,
+    .versus tbody tr:last-child .is-brand {
+      border-radius: var(--r-sm);
+      background: var(--brand-tint);
+      color: var(--brand);
+    }
+    .versus tbody tr {
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .answer {
+      align-items: flex-start;
+      gap: 0.35rem;
+    }
+    .answer svg {
+      width: 16px;
+      height: 16px;
+      margin-top: 0.1rem;
+    }
+    .zones {
+      padding: 1.15rem;
+    }
+    .zones-list div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.1rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zone {
+      transition: none;
+    }
+  }
+</style>
 
-  if (areaInput && areaResult) {
-    areaInput.addEventListener("input", () => {
-      const q = areaInput.value.trim().toLowerCase();
-      let matches = 0;
-      let firstMatch: HTMLButtonElement | null = null;
-      areaPills.forEach((pill) => {
-        const text = `${pill.dataset.name ?? ""} ${pill.dataset.route ?? ""}`.toLowerCase();
-        const ok = !q || text.includes(q);
-        pill.classList.toggle("is-dim", !ok);
-        if (ok) {
-          matches += 1;
-          if (!firstMatch) firstMatch = pill;
-        }
+<script>
+  const input = document.getElementById("area-filter") as HTMLInputElement | null;
+  const result = document.getElementById("area-result");
+  const zones = Array.from(document.querySelectorAll<HTMLElement>(".js-zone"));
+
+  if (input && result) {
+    const idle = result.textContent?.trim() ?? "";
+    input.addEventListener("input", () => {
+      // Each typed word must start a word of the zone name: "sector 7" finds Sector 7, not 17.
+      const words = input.value.trim().toLowerCase().split(/[\s,]+/).filter(Boolean);
+      const found = zones.filter((z) => {
+        const name = (z.dataset.name ?? "").toLowerCase().split(" ");
+        return words.every((w) => name.some((part) => part.startsWith(w)));
       });
-      if (matches === 0) {
-        areaResult.textContent =
-          "Not in our current 12 launch zones yet — message @eat_salora on Instagram to request your neighbourhood.";
-      } else if (firstMatch && q) {
-        selectArea(firstMatch);
+      const searching = words.length > 0;
+
+      zones.forEach((z) => {
+        const match = found.includes(z);
+        z.classList.toggle("is-match", searching && match);
+        z.classList.toggle("is-dim", searching && !match);
+      });
+      result.classList.toggle("is-found", searching && found.length > 0);
+      result.classList.toggle("is-missing", searching && found.length === 0);
+
+      if (!searching) {
+        result.textContent = idle;
+      } else if (found.length === 1) {
+        result.textContent = `Yes, we deliver to ${found[0]!.dataset.name}.`;
+      } else if (found.length > 1) {
+        result.textContent = `${found.length} zones match. Check that yours is highlighted below.`;
+      } else {
+        const link = document.createElement("a");
+        link.href = result.dataset.instagram ?? "";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Message @eat_salora";
+        result.replaceChildren("Not in our launch zones yet. ", link, " to request your neighbourhood.");
       }
     });
   }

@@ -1,152 +1,586 @@
 ---
-import { KITCHEN_BULLETS, KITCHEN_PILLARS } from "../data/salora";
+import { CALORIE_OPTIONS, KITCHEN_BULLETS, KITCHEN_PILLARS, MENU_DISHES, PREP_REELS, SITE, dishThumb } from "../data/salora";
+
+// Real dishes from menu-v6 that have photos, with their weighed nutrition per option.
+const seen = new Set<string>();
+const dishes = MENU_DISHES.filter((d) => {
+  if (!dishThumb(d.name) || seen.has(d.name)) return false;
+  seen.add(d.name);
+  return true;
+}).slice(0, 4);
+const first = dishes[0];
+
+// Bowl area follows calories, so the diameter follows the square root.
+const MAX_KCAL = 860;
+const bowlSize = (kcal: number) => `${Math.round(Math.sqrt(kcal / MAX_KCAL) * 100)}%`;
 ---
 
-<section id="kitchen" class="section kitchen-craft">
-  <img
-    class="kitchen-craft-bg"
-    src="/media/kitchen-bg.jpg"
-    alt=""
-    aria-hidden="true"
-    width="1600"
-    height="2000"
-    decoding="async"
-  />
-  <div class="container" style="position: relative; z-index: 2;">
-    <div style="text-align: center; max-width: 720px; margin-inline: auto;">
-      <p class="eyebrow">What goes into every SALORA meal</p>
-      <h2 class="section-title" style="margin-top: 0.5rem;">How we cook</h2>
-    </div>
+<section id="kitchen" class="section">
+  <div class="container">
+    <div class="intro">
+      <div class="intro-copy">
+        <span class="eyebrow">How we cook</span>
+        <h2 class="section-title">We cook once, then weigh your portion</h2>
+        <p class="lead">
+          Each day&apos;s lunch and dinner are cooked fresh from whole ingredients, then weighed out box by box to Lean,
+          Cut, Balance or Build.
+        </p>
+        <ul class="rules">
+          {
+            KITCHEN_PILLARS.map((p) => (
+              <li>
+                <h3>{p.title}</h3>
+                <p>{p.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
 
-    <div class="kitchen-band" role="presentation">
-      <span class="kitchen-band-line" aria-hidden="true"></span>
-      <p class="kitchen-band-text">The SALORA kitchen</p>
-      <span class="kitchen-band-line" aria-hidden="true"></span>
-    </div>
-
-    <ul class="kitchen-grid">
-      {
-        KITCHEN_PILLARS.map((item) => (
-          <li class="kitchen-item reveal">
-            <div class="kitchen-icon" aria-hidden="true">
-              {item.icon === "olive-oil" && (
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <path d="M12 3s5 5.6 5 10a5 5 0 0 1-10 0c0-4.4 5-10 5-10z" />
-                  <path d="M10 15a2.5 2.5 0 0 0 3 1.5" stroke-linecap="round" />
-                </svg>
-              )}
-              {item.icon === "yogurt" && (
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <path d="M4 11h16a8 8 0 0 1-16 0z" />
-                  <path d="M8 19h8M15 6l3-3" stroke-linecap="round" />
-                </svg>
-              )}
-              {item.icon === "monk-fruit" && (
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z" />
-                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" stroke-linecap="round" />
-                </svg>
-              )}
-              {item.icon === "whole-wheat" && (
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <path d="M12 22V4M8 7l4 3 4-3M8 12l4 3 4-3M8 17l4 3 4-3" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              )}
-              {item.icon === "weighed" && (
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <path d="M6 8h12l2 12H4L6 8z" />
-                  <circle cx="12" cy="5" r="2" />
-                  <path d="M12 12v3m0 0l2-1.5" stroke-linecap="round" />
-                </svg>
-              )}
-              {item.icon === "egg-mayo" && (
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <path d="M12 21c4 0 6.5-3.1 6.5-7C18.5 8.5 15 3 12 3S5.5 8.5 5.5 14c0 3.9 2.5 7 6.5 7z" />
-                </svg>
-              )}
-            </div>
-            <h3 class="kitchen-item-title">{item.title}</h3>
-            <p class="kitchen-item-body">{item.body}</p>
-          </li>
-        ))
-      }
-    </ul>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container film-grid">
-    <div class="video-frame">
-      <video
-        id="kitchen-video"
-        poster="/media/kitchen-loop-poster.jpg"
-        muted
-        loop
-        playsinline
-        preload="none"
-        aria-label="Vegetables being chopped in the SALORA kitchen"
-      >
-        <source src="/media/kitchen-loop.mp4" type="video/mp4" />
-      </video>
-      <button id="kitchen-video-btn" type="button" class="video-play-btn" aria-label="Play kitchen clip">
-        <span class="video-play-circle">
-          <svg id="kitchen-play-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
-          </svg>
-        </span>
-      </button>
-    </div>
-
-    <div>
-      <p class="eyebrow">Inside the kitchen</p>
-      <h2 class="section-title" style="margin-top: 0.5rem;">We cook once, then weigh your portion</h2>
-      <p class="lead" style="margin-top: 1rem;">
-        Each day&apos;s lunch and dinner are cooked fresh from whole ingredients, then weighed out box by box to Lean,
-        Cut, Balance or Build.
-      </p>
-
-      <ul class="bullet-list">
-        {
-          KITCHEN_BULLETS.map((text) => (
-            <li class="bullet-item">
-              <span class="bullet-dot" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <path d="M5 12l5 5L20 7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </span>
-              <span>{text}</span>
-            </li>
-          ))
-        }
-      </ul>
-
-      <div style="margin-top: 1.75rem;">
-        <a class="btn btn--secondary" href="/#menu">Explore all 36 dishes</a>
+      <div class="film">
+        <video id="kitchen-video" poster="/media/kitchen-loop-poster.jpg" muted loop playsinline preload="none" aria-label="Vegetables being chopped in the SALORA kitchen">
+          <source src="/media/kitchen-loop.mp4" type="video/mp4" />
+        </video>
+        <button id="kitchen-video-btn" type="button" class="film-btn">
+          <svg class="icon-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg>
+          <svg class="icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
+          <span id="kitchen-video-label">Watch our prep</span>
+        </button>
       </div>
     </div>
+
+    {
+      PREP_REELS.length > 0 && (
+        <div class="prep">
+          <div class="prep-copy">
+            <h3 class="variety-title">How we prep</h3>
+            <p>Cooked and weighed in our Dhaka kitchen, then delivered to you for lunch and dinner.</p>
+            <p class="prep-price tabular"><strong>From Tk 760 a day</strong> on 21 days, delivery included. Or try 3 days from Tk 2,520.</p>
+            <a class="btn btn--lg prep-cta" href="/calculator">Find my option</a>
+            <a class="prep-ig" href={SITE.instagram} target="_blank" rel="noopener noreferrer">More on Instagram @eat_salora</a>
+          </div>
+          <ul class="reels">
+            {PREP_REELS.map((r) => (
+              <li>
+                <div class="reel">
+                  {r.video ? (
+                    <>
+                      <video class="js-reel" src={r.video} poster={r.poster} muted loop playsinline preload="none" aria-label={r.title}></video>
+                      <button class="js-reel-btn" type="button" aria-label={`Play ${r.title}`} data-title={r.title}>
+                        <svg class="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg>
+                        <svg class="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <span class="reel-fallback" aria-hidden="true">
+                        <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z" /></svg>
+                        Watch on Instagram
+                      </span>
+                      <iframe src={`${r.url}embed/`} title={r.title} loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+                      <a class="reel-link" href={r.url} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${r.title} on Instagram`}></a>
+                    </>
+                  )}
+                </div>
+                <p>{r.title}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+
+    {
+      first && (
+        <div class="portions" id="portions">
+          <div class="portions-head">
+            <h3>One dish, four portions</h3>
+            <div class="dishes" role="group" aria-label="Choose a dish">
+              {dishes.map((d, i) => (
+                <button
+                  type="button"
+                  class="dish js-dish"
+                  aria-pressed={i === 0 ? "true" : "false"}
+                  data-img={dishThumb(d.name)}
+                  data-nutrition={JSON.stringify(d.nutrition)}
+                >
+                  {d.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <ul class="bowls">
+            {CALORIE_OPTIONS.map((o) => {
+              const [kcal, protein] = first.nutrition[o.slug];
+              return (
+                <li class="js-bowl" data-slug={o.slug}>
+                  <div class="bowl-stage">
+                    <img class="js-bowl-img" src={dishThumb(first.name)!} alt="" style={`width:${bowlSize(kcal)}`} width="1122" height="1402" loading="lazy" decoding="async" />
+                  </div>
+                  <p class="bowl-name">{o.name}</p>
+                  <p class="bowl-kcal tabular"><strong class="js-kcal">{kcal}</strong> kcal</p>
+                  <p class="bowl-protein tabular"><span class="js-protein">{protein}</span> g protein</p>
+                </li>
+              );
+            })}
+          </ul>
+          <p class="portions-note">
+            Same recipe, same chef. Bowls are drawn to scale by calories. Figures are from our recipes, not lab tests.
+          </p>
+        </div>
+      )
+    }
+
+    <div class="variety">
+      <div>
+        <h3 class="variety-title">A menu planned for real variety</h3>
+        <a class="btn btn--secondary" href="/#menu">Explore all 36 dishes</a>
+      </div>
+      <ul>
+        {KITCHEN_BULLETS.map((t) => <li>{t}</li>)}
+      </ul>
+    </div>
   </div>
 </section>
 
+<style>
+  button {
+    cursor: pointer;
+  }
+  button:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+  .intro .section-title {
+    margin-top: 0.45rem;
+    text-wrap: balance;
+  }
+  .intro .lead {
+    margin-top: 0.85rem;
+    max-width: 56ch;
+  }
+  .rules {
+    margin-top: 2.25rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+  .rules li {
+    padding: 1.25rem 0 1.4rem;
+    border-top: 1px solid var(--line);
+  }
+  .rules h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .rules p {
+    margin-top: 0.3rem;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  .film {
+    position: relative;
+    min-height: 100%;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--brand-dark);
+  }
+  .film video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .film-btn {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 46px;
+    padding: 0.6rem 1.15rem;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--white);
+    color: var(--brand);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .film-btn:hover {
+    background: var(--brand-tint);
+  }
+  .icon-pause,
+  .film-btn.is-playing .icon-play {
+    display: none;
+  }
+  .film-btn.is-playing .icon-pause {
+    display: block;
+  }
+
+  /* Full-width dark band: the colour runs past the container to both screen edges */
+  .prep {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    padding-block: clamp(3rem, 6vw, 5rem);
+    background: var(--brand-dark);
+    box-shadow: 0 0 0 100vmax var(--brand-dark);
+    clip-path: inset(0 -100vmax);
+    color: var(--white);
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    align-items: center;
+    gap: 2rem clamp(1.5rem, 4vw, 3.5rem);
+  }
+  .prep-copy h3 {
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    line-height: 1.1;
+    color: var(--white);
+  }
+  .prep-copy p {
+    margin-top: 0.9rem;
+    color: rgb(255 255 255 / 0.82);
+  }
+  .prep-copy .prep-price strong {
+    display: block;
+    font-size: 1.35rem;
+    color: var(--white);
+  }
+  .prep-cta {
+    margin-top: 1.5rem;
+    background: var(--white);
+    color: var(--brand-dark);
+  }
+  .prep-cta:hover {
+    background: #c9f0d8;
+  }
+  .prep a:focus-visible,
+  .prep button:focus-visible {
+    outline: 3px solid var(--white);
+    outline-offset: 3px;
+  }
+  .prep-ig {
+    display: block;
+    width: fit-content;
+    margin-top: 0.75rem;
+    padding-block: 0.6rem;
+    font-size: 0.92rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    color: rgb(255 255 255 / 0.82);
+  }
+  .reels {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .reels li > p {
+    margin-top: 0.75rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .reel {
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    border-radius: 24px;
+    background: var(--brand-dark);
+  }
+  .reel video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* Only the 4:5 cover of the Instagram embed shows: 145% wide fills a 9:16 tile, its 54px header sits above */
+  .reel iframe {
+    position: absolute;
+    top: -56px;
+    left: -22.5%;
+    width: 145%;
+    height: calc(178cqw + 160px);
+    border: 0;
+    pointer-events: none;
+  }
+  /* Shows through only if the Instagram cover cannot load */
+  .reel-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.5rem;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--white);
+  }
+  .reel-link {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .reel-link:focus-visible {
+    outline: 3px solid var(--white);
+    outline-offset: -6px;
+  }
+  .reel button {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--brand);
+  }
+  .reel button.is-playing .icon-play {
+    display: none;
+  }
+  .reel button.is-playing .icon-pause {
+    display: block;
+  }
+  @media (max-width: 860px) {
+    .prep {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .reels {
+      display: flex;
+      gap: 0.75rem;
+      margin-inline: -0.75rem;
+      padding-inline: 0.75rem;
+      scroll-padding-inline: 0.75rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .reels li {
+      flex: 0 0 min(68vw, 290px);
+      scroll-snap-align: start;
+    }
+  }
+
+  .portions {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    border-radius: 24px;
+    background: var(--brand-tint);
+  }
+  .portions-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+  .portions-head h3,
+  .variety-title {
+    font-size: clamp(1.4rem, 1.2rem + 0.9vw, 1.8rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+  .dishes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .dish {
+    min-height: 40px;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid transparent;
+    border-radius: var(--r-pill);
+    background: var(--white);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--muted);
+    transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+  }
+  .dish:hover {
+    color: var(--ink);
+    border-color: var(--brand);
+  }
+  .dish[aria-pressed="true"] {
+    background: var(--brand);
+    color: var(--white);
+  }
+  .bowls {
+    margin-top: 2rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+    text-align: center;
+  }
+  .bowl-stage {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    aspect-ratio: 1;
+  }
+  .bowl-stage img {
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    object-fit: cover;
+    transition: width 0.45s var(--ease);
+  }
+  .bowl-name {
+    margin-top: 1.1rem;
+    font-weight: 700;
+    color: var(--brand);
+  }
+  .bowl-kcal {
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  .bowl-kcal strong {
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .bowl-protein {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .portions-note {
+    margin-top: 1.75rem;
+    font-size: 0.84rem;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .variety {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 1.5rem clamp(2rem, 5vw, 4.5rem);
+  }
+  .variety .btn {
+    margin-top: 1.25rem;
+  }
+  .variety li {
+    padding: 1rem 0;
+    border-top: 1px solid var(--line);
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .variety li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  @media (max-width: 900px) {
+    .intro,
+    .variety {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .film {
+      min-height: 0;
+      aspect-ratio: 5 / 4;
+    }
+  }
+  @media (max-width: 640px) {
+    .rules {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rules li {
+      padding: 0.9rem 0 1rem;
+    }
+    .bowls {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.75rem 1rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bowl-stage img,
+    .dish {
+      transition: none;
+    }
+  }
+</style>
+
 <script>
+  const MAX_KCAL = 860;
+  const dishBtns = document.querySelectorAll<HTMLButtonElement>(".js-dish");
+  dishBtns.forEach((btn) =>
+    btn.addEventListener("click", () => {
+      dishBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      const nutrition = JSON.parse(btn.dataset.nutrition ?? "{}") as Record<string, [number, number]>;
+      document.querySelectorAll<HTMLElement>(".js-bowl").forEach((bowl) => {
+        const pair = nutrition[bowl.dataset.slug ?? ""];
+        if (!pair) return;
+        const img = bowl.querySelector<HTMLImageElement>(".js-bowl-img")!;
+        img.src = btn.dataset.img ?? img.src;
+        img.style.width = `${Math.round(Math.sqrt(pair[0] / MAX_KCAL) * 100)}%`;
+        bowl.querySelector(".js-kcal")!.textContent = String(pair[0]);
+        bowl.querySelector(".js-protein")!.textContent = String(pair[1]);
+      });
+    }),
+  );
+
   const video = document.getElementById("kitchen-video") as HTMLVideoElement | null;
   const videoBtn = document.getElementById("kitchen-video-btn");
-  const playIcon = document.getElementById("kitchen-play-icon");
-  if (video && videoBtn && playIcon) {
-    const pausePath = '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />';
-    const playPath = '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />';
-
+  const videoLabel = document.getElementById("kitchen-video-label");
+  if (video && videoBtn && videoLabel) {
+    const sync = () => {
+      videoBtn.classList.toggle("is-playing", !video.paused);
+      videoLabel.textContent = video.paused ? "Watch our prep" : "Pause";
+    };
+    video.addEventListener("play", sync);
+    video.addEventListener("pause", sync);
     videoBtn.addEventListener("click", () => {
-      if (video.paused) {
-        void video.play().catch(() => {});
-        videoBtn.classList.add("is-playing");
-        videoBtn.setAttribute("aria-label", "Pause kitchen clip");
-        playIcon.innerHTML = pausePath;
-      } else {
-        video.pause();
-        videoBtn.classList.remove("is-playing");
-        videoBtn.setAttribute("aria-label", "Play kitchen clip");
-        playIcon.innerHTML = playPath;
-      }
+      if (video.paused) void video.play().catch(() => {});
+      else video.pause();
     });
   }
+
+  // Reels play while they are on screen, unless the visitor paused them or prefers less motion
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const stopped = new WeakSet<Element>();
+  const reels = Array.from(document.querySelectorAll<HTMLVideoElement>(".js-reel"));
+  reels.forEach((v) => {
+    const btn = v.parentElement!.querySelector<HTMLButtonElement>(".js-reel-btn")!;
+    const sync = () => {
+      btn.classList.toggle("is-playing", !v.paused);
+      btn.setAttribute("aria-label", `${v.paused ? "Play" : "Pause"} ${btn.dataset.title}`);
+    };
+    v.addEventListener("play", sync);
+    v.addEventListener("pause", sync);
+    if (calm) stopped.add(v);
+    btn.addEventListener("click", () => {
+      if (v.paused) {
+        stopped.delete(v);
+        void v.play().catch(() => {});
+      } else {
+        stopped.add(v);
+        v.pause();
+      }
+    });
+  });
+  const watch = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        const v = e.target as HTMLVideoElement;
+        if (!e.isIntersecting) v.pause();
+        else if (!stopped.has(v)) void v.play().catch(() => {});
+      }),
+    { threshold: 0.35 },
+  );
+  reels.forEach((v) => watch.observe(v));
 </script>

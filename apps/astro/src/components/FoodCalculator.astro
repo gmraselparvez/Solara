@@ -1,0 +1,808 @@
+---
+import { FOODS } from "../data/foods";
+import { CALORIE_OPTIONS } from "../data/salora";
+
+const quick = ["usda:168878", "usda:171477", "usda:172421", "cnf:7253", "usda:173424", "cnf:1603"].map(
+  (id) => FOODS.find((x) => x.id === id)!,
+);
+const sizes = JSON.stringify(CALORIE_OPTIONS.map((o) => [o.name, o.kcalPerMeal]));
+---
+
+<section id="food" class="section food" data-sizes={sizes}>
+  <div class="container food-grid">
+    <div class="food-copy">
+      <h1 class="section-title">Track your calories</h1>
+      <p class="lead">Had an extra meal? Record it to track your extra calories other than SALORA meals.</p>
+
+      <form id="food-form" novalidate>
+        <div class="field field-food">
+          <label for="food-search">Food</label>
+          <input id="food-search" type="text" role="combobox" aria-expanded="false" aria-controls="food-list" aria-autocomplete="list" autocomplete="off" placeholder="Search rice, dal, roti…" />
+          <ul id="food-list" role="listbox" aria-label="Foods" hidden>
+            {
+              FOODS.map((x, i) => (
+                <li
+                  id={`food-${i}`}
+                  role="option"
+                  aria-selected="false"
+                  data-name={x.name}
+                  data-search={`${x.name} ${x.also ?? ""}`.toLowerCase()}
+                  data-group={x.group}
+                  data-per100={x.per100.join(",")}
+                  data-serving={x.serving}
+                >
+                  <span>{x.name}</span>
+                  <small class="tabular">{x.per100[0]} kcal / 100 g</small>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="field">
+          <label for="food-weight">Weight (g)</label>
+          <input id="food-weight" class="tabular" type="number" inputmode="decimal" min="1" max="5000" step="any" value="100" />
+        </div>
+        <button class="btn btn--light" type="submit">Add</button>
+      </form>
+      <p id="food-hint" class="hint" role="status"></p>
+
+      <div class="quick" role="group" aria-label="Common foods">
+        {quick.map((x) => <button type="button" class="js-quick" data-name={x.name}>{x.name.split(",")[0]}</button>)}
+      </div>
+
+      <details class="custom">
+        <summary>Food not listed? Use the packet label</summary>
+        <div>
+          <div class="field">
+            <label for="custom-name">Food name</label>
+            <input id="custom-name" type="text" maxlength="40" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="custom-kcal">Calories per 100 g</label>
+            <input id="custom-kcal" type="number" inputmode="decimal" min="0" max="900" step="any" />
+          </div>
+          <button id="custom-use" class="btn btn--ghost-light" type="button">Use this food</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="scale-side">
+      <p class="total tabular"><strong id="food-kcal">0</strong> kcal</p>
+      <p id="food-compare" class="compare" role="status">Your bowl is empty.</p>
+      <button id="food-save" type="button" class="btn btn--light" hidden>Save to <span id="food-save-day">today</span></button>
+      <p id="food-saved" class="hint" role="status"></p>
+
+      <div class="scale" aria-hidden="true">
+        <div class="bowl"><div id="bowl-fill" class="fill"></div></div>
+        <div class="pan"></div>
+        <div class="base"><span class="tabular"><b id="food-grams">0</b> g</span></div>
+      </div>
+
+      <dl class="macros tabular">
+        <div><dt>Protein</dt><dd><span id="m-protein">0</span> g</dd><i><b id="b-protein"></b></i></div>
+        <div><dt>Carbs</dt><dd><span id="m-carbs">0</span> g</dd><i><b id="b-carbs"></b></i></div>
+        <div><dt>Fat</dt><dd><span id="m-fat">0</span> g</dd><i><b id="b-fat"></b></i></div>
+      </dl>
+      <p id="macro-note" class="hint" hidden>Protein, carbs and fat leave out foods you added from a label.</p>
+    </div>
+
+    <div class="plate">
+      <ul id="food-items" aria-label="Foods in your bowl"></ul>
+      <button id="food-clear" type="button" class="clear" hidden>Empty the bowl</button>
+      <p class="source">
+        Estimates per 100 g from USDA FoodData Central and Health Canada&apos;s Canadian Nutrient File. Home-cooked
+        dishes vary, so add the oil you cook with.
+      </p>
+    </div>
+  </div>
+
+  <template id="food-item">
+    <li class="item">
+      <span class="dot"></span>
+      <span class="item-name"></span>
+      <label class="item-weight"><input class="tabular" type="number" inputmode="decimal" min="1" max="5000" step="any" /> g</label>
+      <span class="item-kcal tabular"></span>
+      <button type="button" class="item-remove">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+      </button>
+    </li>
+  </template>
+  <template id="food-layer"><div class="layer"></div></template>
+</section>
+
+<style>
+  .food {
+    background: var(--brand-dark);
+    color: var(--white);
+  }
+  .food-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto 1fr;
+    gap: 1.5rem clamp(2rem, 6vw, 5.5rem);
+  }
+  .food-copy {
+    grid-area: 1 / 1;
+  }
+  .plate {
+    grid-area: 2 / 1;
+  }
+  .scale-side {
+    grid-area: 1 / 2 / 3 / 3;
+    text-align: center;
+  }
+  .section-title {
+    max-width: 15ch;
+    color: var(--white);
+    text-wrap: balance;
+  }
+  .lead {
+    margin-top: 0.75rem;
+    color: rgb(255 255 255 / 0.8);
+  }
+
+  form {
+    margin-top: 1.75rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 8rem auto;
+    align-items: end;
+    gap: 0.75rem;
+  }
+  .field {
+    position: relative;
+    min-width: 0;
+  }
+  label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+  input {
+    width: 100%;
+    min-height: 52px;
+    padding: 0.6rem 1rem;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: var(--white);
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+    font-weight: 500;
+  }
+  form .btn {
+    min-height: 52px;
+  }
+  input:focus-visible,
+  button:focus-visible,
+  summary:focus-visible {
+    outline: 3px solid #7ddba6;
+    outline-offset: 2px;
+  }
+
+  [role="listbox"] {
+    position: absolute;
+    z-index: 5;
+    inset: calc(100% + 6px) 0 auto;
+    max-height: 290px;
+    overflow-y: auto;
+    padding: 0.35rem;
+    border-radius: var(--r-md);
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.35);
+  }
+  [role="option"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--r-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  [role="option"] small {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  [role="option"]:hover,
+  [role="option"][aria-selected="true"] {
+    background: var(--brand-tint);
+  }
+
+  .hint {
+    min-height: 1.5em;
+    margin-top: 0.6rem;
+    font-size: 0.92rem;
+    color: #a7e4c2;
+  }
+  .quick {
+    margin-top: 0.6rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .quick button {
+    min-height: 42px;
+    padding: 0.4rem 1rem;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    border-radius: var(--r-pill);
+    background: none;
+    color: var(--white);
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+  }
+  .quick button:hover {
+    background: var(--white);
+    color: var(--brand-dark);
+  }
+  .custom {
+    margin-top: 1.25rem;
+  }
+  summary {
+    width: fit-content;
+    padding-block: 0.4rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .custom > div {
+    margin-top: 0.75rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 11rem auto;
+    align-items: end;
+    gap: 0.75rem;
+  }
+  .custom .btn {
+    min-height: 52px;
+  }
+
+  /* Foods in the bowl */
+  .item {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr) 7.5rem 5.5rem 44px;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 0.5rem;
+    border-top: 1px solid rgb(255 255 255 / 0.16);
+    animation: item-in 0.35s var(--ease);
+  }
+  .item:last-child {
+    border-bottom: 1px solid rgb(255 255 255 / 0.16);
+  }
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--food);
+  }
+  .item-name {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .item-weight {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    font-weight: 500;
+  }
+  .item-weight input {
+    min-height: 44px;
+    padding: 0.3rem 0.6rem;
+    background: rgb(255 255 255 / 0.12);
+    color: var(--white);
+  }
+  .item-kcal {
+    font-weight: 700;
+    text-align: right;
+  }
+  .item-remove {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: rgb(255 255 255 / 0.75);
+    cursor: pointer;
+  }
+  .item-remove:hover {
+    background: rgb(255 255 255 / 0.12);
+    color: var(--white);
+  }
+  .clear {
+    margin-top: 0.5rem;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--white);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+  .source {
+    margin-top: 1rem;
+    max-width: 62ch;
+    font-size: 0.86rem;
+    color: rgb(255 255 255 / 0.7);
+  }
+
+  /* The scale */
+  .total {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: rgb(255 255 255 / 0.8);
+  }
+  .total strong {
+    font-size: clamp(4rem, 2.6rem + 5vw, 6.5rem);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    color: var(--white);
+    margin-right: 0.06em;
+  }
+  .compare {
+    margin-top: 0.4rem;
+    min-height: 1.6em;
+    font-weight: 600;
+    color: #a7e4c2;
+  }
+  .scale {
+    max-width: 330px;
+    margin: 4.5rem auto 0;
+  }
+  .bowl {
+    position: relative;
+    width: 76%;
+    height: 140px;
+    margin-inline: auto;
+  }
+  .fill {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column-reverse;
+    clip-path: inset(-400px 0 0 0 round 0 0 110px 110px);
+    border-radius: 0 0 110px 110px;
+    background: #c9a57a;
+    border: 9px solid #dfc19a;
+    border-top: 0;
+  }
+  .bowl::after {
+    content: "";
+    position: absolute;
+    inset: -5px -9px auto;
+    height: 12px;
+    border-radius: var(--r-pill);
+    background: #ecd3b0;
+  }
+  .layer {
+    flex: 0 0 var(--h);
+    background: var(--food);
+    border-radius: 50% 50% 0 0 / 10px 10px 0 0;
+    margin-top: -6px;
+    transition: flex-basis 0.5s var(--ease);
+    animation: drop 0.7s cubic-bezier(0.3, 1.35, 0.5, 1) both;
+  }
+  .pan {
+    height: 12px;
+    border-radius: var(--r-pill);
+    background: #dfe6e2;
+  }
+  .base {
+    display: grid;
+    place-items: center;
+    width: 82%;
+    height: 78px;
+    margin-inline: auto;
+    border-radius: 0 0 24px 24px;
+    background: #f7f7f5;
+  }
+  .base span {
+    min-width: 7.5rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 8px;
+    background: var(--ink);
+    color: #a7f3d0;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+  .scale.is-pressed .bowl,
+  .scale.is-pressed .pan {
+    animation: press 0.6s var(--ease) 0.18s;
+  }
+
+  .macros {
+    margin-top: 2rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    text-align: left;
+  }
+  .macros dt {
+    font-size: 0.9rem;
+    color: rgb(255 255 255 / 0.8);
+  }
+  .macros dd {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .macros i {
+    display: block;
+    height: 6px;
+    margin-top: 0.4rem;
+    border-radius: var(--r-pill);
+    background: rgb(255 255 255 / 0.16);
+    overflow: hidden;
+  }
+  .macros i b {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #7ddba6;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s var(--ease);
+  }
+
+  [data-group="grain"] { --food: #f0dfae; }
+  [data-group="protein"] { --food: #c8744a; }
+  [data-group="legume"] { --food: #e3a03a; }
+  [data-group="veg"] { --food: #6fb56a; }
+  [data-group="fruit"] { --food: #f28b50; }
+  [data-group="dairy"] { --food: #f6f3ea; }
+  [data-group="fat"] { --food: #f2cf4a; }
+  [data-group="sweet"] { --food: #e9b7c0; }
+  [data-group="custom"] { --food: #b9a3dc; }
+
+  @keyframes drop {
+    from {
+      transform: translateY(-230px);
+      opacity: 0;
+    }
+    30% {
+      opacity: 1;
+    }
+  }
+  @keyframes press {
+    35% {
+      transform: translateY(6px);
+    }
+  }
+  @keyframes item-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .food-grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+    }
+    .food-copy,
+    .plate,
+    .scale-side {
+      grid-area: auto;
+    }
+    .scale {
+      margin-top: 3rem;
+    }
+  }
+  @media (max-width: 640px) {
+    form {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .field-food {
+      grid-column: 1 / -1;
+    }
+    .custom > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .item {
+      grid-template-columns: 12px minmax(0, 1fr) auto 44px;
+      gap: 0.15rem 0.6rem;
+    }
+    .item-weight {
+      grid-area: 2 / 2;
+      width: 7rem;
+    }
+    .item-kcal {
+      grid-area: 1 / 3 / 3 / 4;
+    }
+    .item-remove {
+      grid-area: 1 / 4 / 3 / 5;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .layer,
+    .item,
+    .scale.is-pressed .bowl,
+    .scale.is-pressed .pan {
+      animation: none;
+    }
+    .layer,
+    .macros i b,
+    .quick button {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  type Per100 = [number, number, number, number];
+  interface Picked { name: string; group: string; per100: Per100; serving: number }
+  interface Item extends Picked { grams: number; row: HTMLElement; layer: HTMLElement }
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const section = $("food");
+  const search = $<HTMLInputElement>("food-search");
+  const list = $("food-list");
+  const weight = $<HTMLInputElement>("food-weight");
+  const hint = $("food-hint");
+  const options = Array.from(list.querySelectorAll<HTMLElement>("[role=option]"));
+  const sizes = JSON.parse(section.dataset.sizes ?? "[]") as [string, number][];
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
+
+  const items: Item[] = [];
+  let picked: Picked | null = null;
+  let active = -1;
+
+  const readFood = (o: HTMLElement): Picked => ({
+    name: o.dataset.name!,
+    group: o.dataset.group!,
+    per100: o.dataset.per100!.split(",").map(Number) as Per100,
+    serving: Number(o.dataset.serving),
+  });
+  const parseWeight = (input: HTMLInputElement) => {
+    const n = Number(input.value);
+    return Number.isFinite(n) && n > 0 && n <= 5000 ? n : null;
+  };
+
+  /* ---------- Food search ---------- */
+  const visible = () => options.filter((o) => !o.hidden);
+  function setActive(index: number) {
+    const shown = visible();
+    active = shown.length ? (index + shown.length) % shown.length : -1;
+    options.forEach((o) => o.setAttribute("aria-selected", "false"));
+    const current = shown[active];
+    if (current) {
+      current.setAttribute("aria-selected", "true");
+      search.setAttribute("aria-activedescendant", current.id);
+      // Scroll inside the list only, never the page
+      const top = current.offsetTop;
+      if (top < list.scrollTop) list.scrollTop = top;
+      else if (top + current.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top + current.offsetHeight - list.clientHeight;
+    } else {
+      search.removeAttribute("aria-activedescendant");
+    }
+  }
+  function openList() {
+    const words = picked ? [] : search.value.toLowerCase().split(/[\s,]+/).filter(Boolean);
+    options.forEach((o) => {
+      const terms = o.dataset.search!.split(/[\s,]+/);
+      o.hidden = !words.every((w) => terms.some((t) => t.startsWith(w)));
+    });
+    const any = visible().length > 0;
+    list.hidden = !any;
+    search.setAttribute("aria-expanded", String(any));
+    if (!any) hint.textContent = "No match. Try another word, or use the packet label below.";
+    else if (!picked) hint.textContent = "";
+    setActive(words.length ? 0 : -1);
+  }
+  function closeList() {
+    list.hidden = true;
+    search.setAttribute("aria-expanded", "false");
+    search.removeAttribute("aria-activedescendant");
+    active = -1;
+  }
+  function preview() {
+    const grams = parseWeight(weight);
+    if (picked && grams) hint.textContent = `${grams} g of ${picked.name} is ${fmt((picked.per100[0] * grams) / 100)} kcal.`;
+  }
+  function pick(food: Picked, focusWeight = true) {
+    picked = food;
+    search.value = food.name;
+    weight.value = String(food.serving);
+    closeList();
+    preview();
+    if (focusWeight) {
+      weight.focus({ preventScroll: true });
+      weight.select();
+    }
+  }
+
+  search.addEventListener("focus", openList);
+  search.addEventListener("click", openList);
+  search.addEventListener("input", () => {
+    picked = null;
+    openList();
+  });
+  search.addEventListener("blur", closeList);
+  search.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (list.hidden) openList();
+      setActive(e.key === "ArrowDown" ? active + 1 : active < 0 ? -1 : active - 1);
+    } else if (e.key === "Enter" && !list.hidden && active >= 0) {
+      e.preventDefault();
+      pick(readFood(visible()[active]!));
+    } else if (e.key === "Escape") {
+      closeList();
+    }
+  });
+  // Keep focus in the field while an option is pressed, so blur does not close the list first
+  list.addEventListener("mousedown", (e) => e.preventDefault());
+  options.forEach((o) => o.addEventListener("click", () => pick(readFood(o))));
+  weight.addEventListener("input", preview);
+
+  section.querySelectorAll<HTMLElement>(".js-quick").forEach((b) =>
+    b.addEventListener("click", () => pick(readFood(options.find((o) => o.dataset.name === b.dataset.name)!), false)),
+  );
+
+  $("custom-use").addEventListener("click", () => {
+    const name = $<HTMLInputElement>("custom-name").value.trim();
+    const raw = $<HTMLInputElement>("custom-kcal").value;
+    const kcal = Number(raw);
+    if (!name || raw === "" || !(kcal >= 0 && kcal <= 900)) {
+      hint.textContent = "Enter a name, and calories per 100 g between 0 and 900.";
+      return;
+    }
+    pick({ name, group: "custom", per100: [kcal, 0, 0, 0], serving: 100 });
+  });
+
+  /* ---------- Bowl ---------- */
+  const kcalOf = (i: Item) => Math.round((i.per100[0] * i.grams) / 100);
+  const shownTotals = new Map<HTMLElement, number>();
+  function countTo(el: HTMLElement, target: number) {
+    const from = shownTotals.get(el) ?? 0;
+    shownTotals.set(el, target);
+    if (reduced.matches || from === target) {
+      el.textContent = fmt(target);
+      return;
+    }
+    const start = performance.now();
+    const step = (now: number) => {
+      if (shownTotals.get(el) !== target) return; // a newer total took over
+      const t = Math.min(1, (now - start) / 600);
+      el.textContent = fmt(from + (target - from) * (1 - (1 - t) ** 3));
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function compareText(total: number) {
+    if (!items.length) return "Your bowl is empty.";
+    const smallest = sizes[0]!;
+    const largest = sizes[sizes.length - 1]!;
+    if (total < smallest[1] - 75) return `Lighter than a SALORA ${smallest[0]} meal (${smallest[1]} kcal).`;
+    if (total > largest[1] + 75) return `More than a SALORA ${largest[0]} meal (${largest[1]} kcal).`;
+    const near = sizes.reduce((a, b) => (Math.abs(b[1] - total) < Math.abs(a[1] - total) ? b : a));
+    return `Close to a SALORA ${near[0]} meal (${near[1]} kcal).`;
+  }
+
+  function render() {
+    const total = items.reduce((s, i) => s + kcalOf(i), 0);
+    const grams = items.reduce((s, i) => s + i.grams, 0);
+    const macro = (k: 1 | 2 | 3) => items.reduce((s, i) => s + (i.per100[k] * i.grams) / 100, 0);
+    const macros = [macro(1), macro(2), macro(3)];
+    const macroSum = macros[0]! + macros[1]! + macros[2]!;
+
+    countTo($("food-kcal"), total);
+    countTo($("food-grams"), Math.round(grams));
+    ["protein", "carbs", "fat"].forEach((key, k) => {
+      countTo($(`m-${key}`), Math.round(macros[k]!));
+      $(`b-${key}`).style.transform = `scaleX(${macroSum ? macros[k]! / macroSum : 0})`;
+    });
+    $("food-compare").textContent = compareText(total);
+    $("macro-note").hidden = !items.some((i) => i.group === "custom");
+    $("food-clear").hidden = items.length === 0;
+    $("food-save").hidden = items.length === 0;
+    if (items.length) $("food-saved").textContent = "";
+
+    // The bowl looks full at about 600 g
+    const full = Math.max(600, grams);
+    items.forEach((i) => {
+      i.layer.style.setProperty("--h", `${Math.max(7, (i.grams / full) * 94)}%`);
+      i.row.querySelector(".item-kcal")!.textContent = `${fmt(kcalOf(i))} kcal`;
+    });
+  }
+
+  const clone = (id: string) => ($<HTMLTemplateElement>(id).content.firstElementChild!.cloneNode(true)) as HTMLElement;
+  function addItem(food: Picked, grams: number) {
+    const row = clone("food-item");
+    const layer = clone("food-layer");
+    const item: Item = { ...food, grams, row, layer };
+    row.dataset.group = layer.dataset.group = food.group;
+    row.querySelector(".item-name")!.textContent = food.name;
+    const input = row.querySelector("input")!;
+    input.value = String(grams);
+    input.setAttribute("aria-label", `Weight of ${food.name} in grams`);
+    input.addEventListener("input", () => {
+      const g = parseWeight(input);
+      if (g) {
+        item.grams = g;
+        render();
+      }
+    });
+    input.addEventListener("blur", () => (input.value = String(item.grams)));
+    const remove = row.querySelector<HTMLButtonElement>(".item-remove")!;
+    remove.setAttribute("aria-label", `Remove ${food.name}`);
+    remove.addEventListener("click", () => {
+      items.splice(items.indexOf(item), 1);
+      row.remove();
+      layer.remove();
+      render();
+      search.focus({ preventScroll: true });
+      closeList();
+    });
+    items.push(item);
+    $("food-items").append(row);
+    $("bowl-fill").append(layer);
+
+    const scale = section.querySelector<HTMLElement>(".scale")!;
+    scale.classList.remove("is-pressed");
+    void scale.offsetWidth; // restart the press animation
+    scale.classList.add("is-pressed");
+    render();
+  }
+
+  $("food-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    // Typed the full name without choosing it from the list
+    const typed = options.find((o) => o.dataset.name!.toLowerCase() === search.value.trim().toLowerCase());
+    if (!picked && typed) picked = readFood(typed);
+    if (!picked) {
+      hint.textContent = "Choose a food from the list first.";
+      search.focus();
+      return;
+    }
+    const grams = parseWeight(weight);
+    if (!grams) {
+      hint.textContent = "Enter a weight between 1 and 5,000 g.";
+      weight.focus();
+      return;
+    }
+    addItem(picked, grams);
+    hint.textContent = `Added ${picked.name}. Total ${fmt(items.reduce((s, i) => s + kcalOf(i), 0))} kcal.`;
+    picked = null;
+    search.value = "";
+  });
+  // The diary below keeps what is saved
+  document.addEventListener("diary:date", (e) => {
+    $("food-save-day").textContent = (e as CustomEvent<string>).detail;
+  });
+  $("food-save").addEventListener("click", () => {
+    const total = items.reduce((s, i) => s + kcalOf(i), 0);
+    const foods = items.map((i) => ({ name: `${i.name}, ${i.grams} g`, kcal: kcalOf(i) }));
+    document.dispatchEvent(new CustomEvent("diary:add", { detail: foods }));
+    $("food-clear").click();
+    $("food-saved").textContent = `Saved ${fmt(total)} kcal to ${$("food-save-day").textContent}.`;
+    document.getElementById("diary")?.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth" });
+  });
+  $("food-clear").addEventListener("click", () => {
+    items.splice(0).forEach((i) => {
+      i.row.remove();
+      i.layer.remove();
+    });
+    render();
+    search.focus({ preventScroll: true });
+    closeList();
+  });
+</script>

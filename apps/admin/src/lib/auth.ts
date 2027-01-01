@@ -5,7 +5,6 @@ import { createClient } from "@salora/database/server";
 import { getStaffProfile } from "@salora/cms/mutations";
 import type { StaffRole } from "@salora/database/types";
 
-export const ALL_STAFF: readonly StaffRole[] = ["owner", "editor", "kitchen", "packing", "delivery"];
 export const CONTENT_ROLES: readonly StaffRole[] = ["owner", "editor"];
 export const OWNER_ONLY: readonly StaffRole[] = ["owner"];
 
@@ -18,14 +17,14 @@ export const getSession = cache(async () => {
 
 /**
  * Require a signed-in staff member with one of `allowed` roles.
- * Kitchen, packing and delivery staff are sent to the Kitchen screen; people
- * without any role see "no access". The database enforces the same rules.
+ * The whole dashboard, including the Kitchen screen, is for owners and editors;
+ * everyone else sees "no access". The database enforces the same rules.
  */
-export async function requireRole(allowed: readonly StaffRole[] = ALL_STAFF) {
+export async function requireRole(allowed: readonly StaffRole[] = CONTENT_ROLES) {
   const { db, profile } = await getSession();
   if (!profile) redirect("/login");
   if (!profile.role) redirect("/no-access");
-  if (!allowed.includes(profile.role)) redirect(CONTENT_ROLES.includes(profile.role) ? "/" : "/kitchen");
+  if (!allowed.includes(profile.role)) redirect(CONTENT_ROLES.includes(profile.role) ? "/" : "/no-access");
   return { db, profile: { ...profile, role: profile.role } };
 }
 

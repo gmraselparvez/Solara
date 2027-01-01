@@ -1,105 +1,235 @@
 ---
-import { HIGHLIGHTS } from "../data/salora";
+import { CALORIE_OPTIONS, SITE } from "../data/salora";
+
+const fromPerDay = Math.min(...CALORIE_OPTIONS.flatMap((o) => o.prices.map((p) => p.perDay)));
+const facts = [
+  { title: "Lunch and dinner", body: "Two fresh deliveries a day, Sunday to Friday" },
+  { title: "450 to 850 kcal", body: "Four weighed sizes, matched to your goal" },
+  { title: "Pause any day", body: `Up to ${SITE.maxPauses} times, by 8\u00a0pm the night before` },
+  { title: "Free delivery", body: "Uttara, Mirpur, Gulshan and Banani" },
+];
 ---
 
-<section class="hero">
-  <div class="container hero-grid">
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-photo">
+    <div class="hero-bowls">
+      <img class="bowl-lidded" src="/media/salora-lidded-bowl.webp" alt="Sealed SALORA bowl with the cream SALORA label on its lid" width="1000" height="968" fetchpriority="high" />
+      <img class="bowl-open" src="/media/salora-open-bowl.webp" alt="SALORA bowl with grilled patties, green herb sauce, rice, peppers and lime" width="1000" height="998" fetchpriority="high" />
+    </div>
+  </div>
+
+  <div class="container hero-inner">
     <div class="hero-copy">
-      <p class="eyebrow">Elevate Your Taste</p>
-      <h1 class="display-title">Healthy lunch and dinner, weighed for your goal</h1>
-      <p class="lead">
-        Crispy chicken tenders, creamy whole wheat fettuccine and a dessert every Friday — with every portion weighed
-        to your calorie target. Delivered Sunday to Friday in Uttara, Mirpur, Gulshan and Banani.
+      <h1 id="hero-title">Healthy lunch &amp; dinner, <span>weighed for your goal.</span></h1>
+      <p class="hero-sub">
+        Crispy chicken tenders, creamy whole wheat fettuccine and a Friday dessert. Cooked in olive oil, with zero
+        added sugar.
       </p>
       <div class="hero-actions">
-        <a id="hero-cta-calculator" class="btn btn--primary btn--lg" href="/calculator">Find my option in 1 minute</a>
+        <a id="hero-cta-calculator" class="btn btn--primary btn--lg" href="/calculator">Find my option in 1 min</a>
         <a id="hero-cta-menu" class="btn btn--secondary btn--lg" href="/#menu">See the 3-week menu</a>
       </div>
-
-      <dl class="hero-facts">
-        <div>
-          <dt class="hero-fact-value tabular">36 dishes</dt>
-          <dd class="hero-fact-label">3-week rotating menu</dd>
-        </div>
-        <div>
-          <dt class="hero-fact-value tabular">450–850 kcal</dt>
-          <dd class="hero-fact-label">4 weighed meal sizes</dd>
-        </div>
-        <div>
-          <dt class="hero-fact-value tabular">Tk 760/day</dt>
-          <dd class="hero-fact-label">Lunch + dinner + delivery</dd>
-        </div>
-      </dl>
-    </div>
-
-    <div class="hero-stage">
-      <div class="hero-visual-frame">
-        <img
-          class="hero-visual-img"
-          src="/media/velvet-garden-scene.webp"
-          alt="Velvet Garden Delight Chicken bowl with boiled egg, roasted potato, corn, beans, and fresh greens"
-          width="987"
-          height="827"
-          fetchpriority="high"
-        />
-      </div>
-
-      <div class="hero-proof-card">
-        <div class="hero-proof-badge" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-3-1.5-5-3-7-.5 2-2 3-3 3 0-2.5-.5-4-1-6z" />
-          </svg>
-        </div>
-        <div class="hero-proof-meta">
-          <p class="hero-proof-kicker">Lean option · Sample bowl</p>
-          <p class="hero-proof-name">Velvet Garden Delight – Chicken</p>
-          <p class="hero-proof-macros tabular">452 kcal · 43 g protein</p>
-        </div>
-        <div class="hero-proof-price">
-          <p class="hero-proof-price-label">From</p>
-          <p class="hero-proof-price-val tabular">Tk 760/day</p>
-        </div>
-      </div>
+      <p class="hero-note tabular"><strong>From Tk {fromPerDay} a day</strong> on 21 days. No auto-renewal.</p>
     </div>
   </div>
 </section>
 
-<section class="section section--linen" style="padding-block: 3rem;">
-  <div class="container">
-    <ul class="highlights-grid">
-      {
-        HIGHLIGHTS.map((item) => (
-          <li class="highlight-card reveal">
-            <div class="highlight-icon" aria-hidden="true">
-              {item.icon === "utensils" && (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 3v18M17 3c2.5 2 3 5 0 7" stroke-linecap="round" />
-                </svg>
-              )}
-              {item.icon === "flame" && (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-3-1.5-5-3-7-.5 2-2 3-3 3 0-2.5-.5-4-1-6z" />
-                </svg>
-              )}
-              {item.icon === "calendar" && (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="5" width="18" height="16" rx="2" />
-                  <path d="M16 3v4M8 3v4M3 10h18" stroke-linecap="round" />
-                </svg>
-              )}
-              {item.icon === "truck" && (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M1 4h13v12H1zM14 8h5l4 4v4h-9z" />
-                  <circle cx="5.5" cy="18.5" r="2.5" />
-                  <circle cx="18.5" cy="18.5" r="2.5" />
-                </svg>
-              )}
-            </div>
-            <h2 class="highlight-title">{item.title}</h2>
-            <p class="highlight-body">{item.body}</p>
-          </li>
-        ))
-      }
-    </ul>
-  </div>
-</section>
+<div class="facts">
+  <ul class="container">
+    {
+      facts.map((f) => (
+        <li>
+          <strong class="tabular">{f.title}</strong>
+          <span>{f.body}</span>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .hero {
+    position: relative;
+    background: #eadfd0;
+  }
+  .hero-photo {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .hero-bowls {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(50vw, 790px);
+    aspect-ratio: 1;
+    translate: 0 -47%;
+    animation: settle 1.4s var(--ease) both;
+  }
+  .hero-bowls img {
+    position: absolute;
+    height: auto;
+    filter: drop-shadow(0 26px 26px rgb(74 48 22 / 0.32));
+  }
+  .bowl-lidded {
+    top: 4%;
+    right: 0;
+    width: 60%;
+  }
+  .bowl-open {
+    left: 2%;
+    bottom: 1%;
+    width: 66%;
+  }
+  .hero-inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: clamp(620px, 54vw, 780px);
+    padding-block: 7.5rem 4rem;
+  }
+  .hero-copy {
+    max-width: 40rem;
+    animation: rise 0.7s var(--ease) both;
+  }
+  h1 {
+    max-width: 11ch;
+    font-size: clamp(2.6rem, 1.5rem + 4.4vw, 5.25rem);
+    font-weight: 700;
+    line-height: 0.99;
+    letter-spacing: -0.04em;
+  }
+  h1 span {
+    color: var(--brand);
+  }
+  .hero-sub {
+    margin-top: 1.5rem;
+    max-width: 42ch;
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.55;
+    color: #26302b;
+    text-wrap: pretty;
+  }
+  .hero-actions {
+    margin-top: 1.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .hero-note {
+    margin-top: 1.25rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #26302b;
+  }
+  .hero-note strong {
+    font-weight: 700;
+    color: var(--brand);
+  }
+  .hero-actions a:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+  }
+
+  .facts {
+    background: var(--brand);
+    color: var(--white);
+  }
+  .facts ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .facts li {
+    padding: 1.75rem 1.5rem;
+    border-left: 1px solid rgb(255 255 255 / 0.18);
+  }
+  .facts li:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .facts strong {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .facts span {
+    text-wrap: balance;
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: rgb(255 255 255 / 0.84);
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  @keyframes settle {
+    from {
+      transform: scale(1.04);
+    }
+  }
+
+  @media (max-width: 920px) {
+    .hero {
+      background: var(--white);
+    }
+    .hero-photo {
+      position: relative;
+      inset: auto;
+      height: clamp(370px, 110vw, 620px);
+      background: #eadfd0;
+    }
+    .hero-bowls {
+      top: auto;
+      bottom: 1rem;
+      width: min(88vw, 500px);
+      translate: -50% 0;
+    }
+    .hero-inner {
+      min-height: 0;
+      padding-block: 1.75rem 2.25rem;
+    }
+    h1 {
+      max-width: 13ch;
+    }
+    .hero-sub {
+      margin-top: 1rem;
+      font-size: 1.05rem;
+    }
+    .facts ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding-block: 0.5rem;
+    }
+    .facts li,
+    .facts li:first-child {
+      padding: 1.1rem 1rem 1.1rem 0;
+      border-left: 0;
+    }
+    .facts li:nth-child(n + 3) {
+      border-top: 1px solid rgb(255 255 255 / 0.18);
+    }
+  }
+  @media (max-width: 560px) {
+    .hero-actions .btn {
+      flex: 1 1 100%;
+    }
+    .facts strong {
+      font-size: 1.05rem;
+    }
+    .facts span {
+      font-size: 0.86rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-bowls,
+    .hero-copy {
+      animation: none;
+    }
+  }
+</style>

@@ -1,29 +1,32 @@
 ---
-import { FAQS } from "../data/salora";
+import { CALORIE_OPTIONS, FAQS, SITE } from "../data/salora";
+
+const starters = CALORIE_OPTIONS.map((o) => ({ ...o, starter: o.prices.find((p) => p.days === 3)! }));
+const fmt = (n: number) => n.toLocaleString("en-US");
 ---
 
-<section id="faq" class="section section--sand">
-  <div class="container">
-    <div class="section-header">
-      <p class="eyebrow">Good to know</p>
-      <h2 class="section-title">Questions</h2>
+<section id="faq" class="section section--surface">
+  <div class="container faq">
+    <div class="faq-head">
+      <span class="eyebrow">FAQ</span>
+      <h2 class="section-title">Common questions</h2>
+      <p class="lead">
+        Something else on your mind? <a href={SITE.instagram} target="_blank" rel="noopener noreferrer">Message us on Instagram</a>.
+      </p>
     </div>
 
     <div class="faq-list">
       {
         FAQS.map((item, idx) => (
-          <details class="faq-item" open={idx === 0}>
+          <details name="faq" open={idx === 0}>
             <summary>
               <span>{item.question}</span>
-              <span class="faq-plus" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <path d="M12 5v14M5 12h14" stroke-linecap="round" />
-                </svg>
-              </span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path class="faq-bar" d="M12 5v14" />
+              </svg>
             </summary>
-            <div class="faq-answer">
-              <p>{item.answer}</p>
-            </div>
+            <p>{item.answer}</p>
           </details>
         ))
       }
@@ -31,29 +34,219 @@ import { FAQS } from "../data/salora";
   </div>
 </section>
 
-<section class="section section--brand">
-  <div class="container cta-banner">
-    <div>
-      <p class="eyebrow">3-day starter · No auto-renewal</p>
-      <h2 class="section-title" style="margin-top: 0.5rem;">Try SALORA for three days</h2>
-      <p class="lead" style="margin-top: 1rem;">
-        Start with 3 days from Tk 2,520 (Lean), lunch and dinner delivery included across Uttara, Mirpur, Gulshan
-        and Banani.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn--light btn--lg" href="/calculator">Find my option</a>
-        <a class="btn btn--ghost-light btn--lg" href="/plans">Compare plans &amp; prices</a>
+<section class="section" aria-labelledby="starter-title">
+  <div class="container">
+    <div class="starter">
+      <div class="starter-copy">
+        <h2 id="starter-title" class="section-title">Try SALORA for three days</h2>
+        <p class="lead">
+          Three lunches and three dinners, delivery included. It never renews on its own.
+        </p>
+        <ul class="starter-options">
+          {
+            starters.map((o) => (
+              <li>
+                <a href={`/plans?option=${o.slug}&days=3`}>
+                  <span class="starter-name">{o.name}</span>
+                  <span class="starter-kcal tabular">{o.kcalPerMeal} kcal / meal</span>
+                  <span class="starter-price tabular">
+                    Tk {fmt(o.starter.total)}
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="starter-help">
+          <a class="btn btn--light btn--lg" href="/calculator">Find my option</a>
+          <span>Not sure which one? It takes about a minute.</span>
+        </div>
       </div>
-    </div>
-
-    <div class="cta-photo">
-      <img
-        src="/media/dish-creamy-mint-paneer-bowl.webp"
-        alt="Golden paneer cubes on a creamy mint sauce with cucumber, tomato and pomegranate in a SALORA bowl"
-        width="1122"
-        height="1402"
-        decoding="async"
-      />
+      <div class="starter-photo">
+        <img
+          src="/media/dish-charred-chicken-kebab-bowl-with-rice.webp"
+          alt="Charred chicken kebabs, rice, green herb sauce, roasted peppers and lime in a SALORA bowl"
+          width="1122"
+          height="1402"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
     </div>
   </div>
 </section>
+
+<style>
+  /* FAQ */
+  .faq {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 1.75rem clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+  .faq-head {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+  }
+  .faq-head .section-title {
+    margin-top: 0.45rem;
+  }
+  .faq-head .lead {
+    margin-top: 0.85rem;
+  }
+  .faq-head a {
+    font-weight: 700;
+    color: var(--brand);
+    text-underline-offset: 3px;
+  }
+  details {
+    border-bottom: 1px solid var(--line);
+  }
+  details:first-child {
+    border-top: 1px solid var(--line);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 64px;
+    padding: 1rem 0;
+    list-style: none;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover {
+    color: var(--brand);
+  }
+  summary:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  summary svg {
+    flex-shrink: 0;
+    color: var(--brand);
+  }
+  .faq-bar {
+    transform-origin: center;
+    transition: transform 0.2s var(--ease);
+  }
+  details[open] .faq-bar {
+    transform: scaleY(0);
+  }
+  details p {
+    max-width: 65ch;
+    padding: 0 2.5rem 1.4rem 0;
+    color: var(--muted);
+  }
+
+  /* Starter banner */
+  .starter {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    overflow: hidden;
+    border-radius: 24px;
+    background: var(--brand);
+    color: var(--white);
+  }
+  .starter-copy {
+    padding: clamp(1.75rem, 1rem + 3.5vw, 3.75rem);
+  }
+  .starter .section-title {
+    color: var(--white);
+    text-wrap: balance;
+  }
+  .starter .lead {
+    margin-top: 0.75rem;
+    color: rgb(255 255 255 / 0.85);
+    text-wrap: pretty;
+  }
+  .starter-options {
+    margin: 1.75rem 0 0;
+    border-top: 1px solid rgb(255 255 255 / 0.2);
+  }
+  .starter-options a {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.2);
+    text-decoration: none;
+    transition: background-color 0.18s var(--ease);
+  }
+  .starter-options a:hover {
+    background: rgb(255 255 255 / 0.1);
+  }
+  .starter a:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 2px;
+  }
+  .starter-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  .starter-kcal {
+    font-size: 0.9rem;
+    color: rgb(255 255 255 / 0.8);
+  }
+  .starter-price {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  .starter-help {
+    margin-top: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem 1.25rem;
+    font-size: 0.92rem;
+    color: rgb(255 255 255 / 0.85);
+  }
+  .starter-photo {
+    position: relative;
+  }
+  .starter-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (max-width: 900px) {
+    .faq,
+    .starter {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .faq-head {
+      position: static;
+    }
+    .starter-photo {
+      order: -1;
+      aspect-ratio: 16 / 10;
+    }
+  }
+  @media (max-width: 420px) {
+    .starter-options a {
+      grid-template-columns: 4.75rem minmax(0, 1fr) auto;
+      gap: 0.5rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .faq-bar,
+    .starter-options a {
+      transition: none;
+    }
+  }
+</style>

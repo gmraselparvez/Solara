@@ -132,6 +132,9 @@ export function KitchenBoard({
                         {r.area}
                         {canSeeContacts ? ` · ${r.address} · ${r.phone}` : ""}
                       </p>
+                      <p className="text-small text-ink">
+                        Lunch: {dishes.lunch} · Dinner: {dishes.dinner}
+                      </p>
                       {r.notes ? <p className="text-small text-ink">Note: {r.notes}</p> : null}
                       {r.cashOwed > 0 ? (
                         <p className="mt-1 text-small font-semibold text-ink">Collect {formatMoney(r.cashOwed, currency)} cash</p>
